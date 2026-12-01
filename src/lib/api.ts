@@ -1,4 +1,6 @@
-export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:4000";
+export const API_URL = import.meta.env.DEV
+  ? "http://localhost:4001"
+  : ((import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:4001");
 
 const TOKEN_KEY = "portfolio-admin-token";
 
