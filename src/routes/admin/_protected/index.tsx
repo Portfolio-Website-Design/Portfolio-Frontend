@@ -37,7 +37,7 @@ function DashboardPage() {
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-muted">
           {photo ? (
-            <img src={photo} alt="Photo de profil" className="h-full w-full object-cover" />
+            <img src={photo} alt="Photo de profil" className="h-full w-full object-contain" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
               <Camera aria-hidden="true" />

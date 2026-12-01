@@ -85,7 +85,7 @@ function ProfilePage() {
               <Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Chargement" />
             </div>
           ) : displayed ? (
-            <img src={displayed} alt="Aperçu de la photo de profil" className="h-full w-full object-cover" />
+            <img src={displayed} alt="Aperçu de la photo de profil" className="h-full w-full object-contain" />
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground">
               <Camera className="h-10 w-10" aria-hidden="true" />
