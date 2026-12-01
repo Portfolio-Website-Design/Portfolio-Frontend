@@ -364,7 +364,20 @@ function Index() {
       <section id="accueil" className="page-rail grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
         <div>
           <h1 className="mt-6 text-5xl font-bold leading-tight md:text-6xl">
-            {copy.hero.greeting} <span className="name-typeface block text-brand">RASOLOFOSON Théophile</span>
+            <span className="hero-greeting">
+              {Array.from(copy.hero.greeting).map((letter, index) =>
+                letter === " " ? " " : (
+                  <span
+                    key={index}
+                    className="hero-greeting__letter"
+                    style={{ animationDelay: `${index * 45}ms` }}
+                  >
+                    {letter}
+                  </span>
+                ),
+              )}
+            </span>{" "}
+            <span className="name-typeface block text-brand">Théophile RASOLOFOSON</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">{copy.hero.description}</p>
           <div className="mt-6 flex flex-wrap gap-2">
