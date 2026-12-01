@@ -130,7 +130,7 @@ function ProfileOrbit({ portraitAlt, photoSrc }: { portraitAlt: string; photoSrc
           <img
             src={photoSrc}
             alt={portraitAlt}
-            className="h-full w-full object-contain"
+            className="h-full w-full object-cover"
           />
         )}
       </div>
@@ -298,7 +298,7 @@ function Index() {
               <img
                 src={photoSrc}
                 alt=""
-                className="h-11 w-11 rounded-full border object-contain"
+                className="h-11 w-11 rounded-full border object-cover"
               />
             )}
             <span className="name-typeface">Théophile</span>

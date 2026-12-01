@@ -40,7 +40,7 @@ function DashboardPage() {
             <img
               src={photo}
               alt="Photo de profil"
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
