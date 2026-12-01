@@ -126,7 +126,13 @@ function ProfileOrbit({ portraitAlt, photoSrc }: { portraitAlt: string; photoSrc
         </div>
       ))}
       <div className="profile-orbit__portrait">
-        {photoSrc && <img src={photoSrc} alt={portraitAlt} className="h-full w-full object-contain" />}
+        {photoSrc && (
+          <img
+            src={photoSrc}
+            alt={portraitAlt}
+            className="h-full w-full object-contain"
+          />
+        )}
       </div>
     </div>
   );
@@ -288,7 +294,13 @@ function Index() {
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a href="#accueil" className="-ml-6 flex items-center gap-3 text-lg font-medium xl:-ml-20">
-            {photoSrc && <img src={photoSrc} alt="" className="h-11 w-11 rounded-full border object-contain" />}
+            {photoSrc && (
+              <img
+                src={photoSrc}
+                alt=""
+                className="h-11 w-11 rounded-full border object-contain"
+              />
+            )}
             <span className="name-typeface">Théophile</span>
           </a>
           <nav className="hidden gap-8 text-sm font-medium md:flex lg:gap-10">
