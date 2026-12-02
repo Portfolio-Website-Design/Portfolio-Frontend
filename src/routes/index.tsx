@@ -39,6 +39,33 @@ import iconEd94e3e6fae5dd09cd8f7652f4a01c3d from "@/assets/icons/ed94e3e6fae5dd0
 import iconF63a855e59ad35defdbcee7b00edd0b7 from "@/assets/icons/f63a855e59ad35defdbcee7b00edd0b7.jpg";
 import iconF9a6129b0d10fd385e85a8cc50e25e15 from "@/assets/icons/f9a6129b0d10fd385e85a8cc50e25e15.jpg";
 
+const JsIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" rx="2" fill="#F7DF1E" />
+    <text x="12" y="16.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" fill="#000">JS</text>
+  </svg>
+);
+
+const PythonIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.3v.6H5.9S2 6.2 2 11s3.4 4.6 3.4 4.6h2v-2.2s-.1-3.4 3.3-3.4h4.6s3.2.1 3.2-3.1V4.9S19.5 2 11.9 2zm-2.5 1.8a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" fill="#3776AB" />
+    <path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.3v-.6h6.1s3.9.4 3.9-4.4-3.4-4.6-3.4-4.6h-2v2.2s.1 3.4-3.3 3.4H8.7s-3.2-.1-3.2 3.1v4.7S4.5 22 12.1 22zm2.5-1.8a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z" fill="#FFD43B" />
+  </svg>
+);
+
+const CssIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 1.5h18l-1.65 18.4L12 23l-7.35-3.1z" fill="#1572B6" />
+    <text x="12" y="16" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="13" fontWeight="700" fill="#fff">3</text>
+  </svg>
+);
+
+const experienceBadges = [
+  { Icon: JsIcon, left: "50%", top: "0%" },
+  { Icon: PythonIcon, left: "93.3%", top: "75%" },
+  { Icon: CssIcon, left: "6.7%", top: "75%" },
+];
+
 import cv from "@/assets/CV/CV - ThéophileRas.pdf";
 
 export const Route = createFileRoute("/")({
@@ -676,25 +703,31 @@ function Index() {
           <div className="card-soft absolute -bottom-2 right-0 flex items-center gap-2 px-4 py-3 text-sm font-medium">{copy.hero.role}</div>
         </div>
       </section>
-      <section id="competences" className="bg-surface py-24">
-        <Title t={copy.skills.title} sub={copy.skills.subtitle} big />
-        {portfolio.isPending && <p role="status" className="page-rail text-muted-foreground">{copy.dataStatus.loading}</p>}
-        {portfolio.isError && !portfolio.data && (
-          <div role="alert" className="page-rail flex flex-wrap items-center gap-4 text-muted-foreground">
-            <p>{copy.dataStatus.error}</p>
-            <Button variant="outline" onClick={() => void portfolio.refetch()}>{copy.fallback.retry}</Button>
+      <section id="competences" className={`skills-section relative isolate overflow-hidden bg-surface py-24 ${activeSection === "competences" ? "skills-section--active" : ""}`}>
+        <div className="skills-section__backdrop" aria-hidden="true">
+          <span className="skills-section__orb skills-section__orb--primary" />
+          <span className="skills-section__orb skills-section__orb--secondary" />
+        </div>
+        <div className="relative z-10">
+          <Title t={copy.skills.title} sub={copy.skills.subtitle} big />
+          {portfolio.isPending && <p role="status" className="page-rail text-muted-foreground">{copy.dataStatus.loading}</p>}
+          {portfolio.isError && !portfolio.data && (
+            <div role="alert" className="page-rail flex flex-wrap items-center gap-4 text-muted-foreground">
+              <p>{copy.dataStatus.error}</p>
+              <Button variant="outline" onClick={() => void portfolio.refetch()}>{copy.fallback.retry}</Button>
+            </div>
+          )}
+          <div className="skills-section__grid page-rail grid max-w-7xl gap-8 md:grid-cols-3">
+            {skillCategories.map(({ title, items }, index) => {
+              const Icon = skillIcons[index] ?? LayoutTemplate;
+              return (
+                <div key={title} className="skills-section__card card-soft p-7 transition hover:-translate-y-1" style={{ animationDelay: `${index * 100}ms` }}>
+                  <div className="flex items-center gap-4"><div className="icon-tile"><Icon className="h-5 w-5" /></div><h3 className="text-lg font-medium">{title}</h3></div>
+                  <div className="mt-5 flex flex-wrap gap-2">{items.map((item) => <span key={item} className="chip">{item}</span>)}</div>
+                </div>
+              );
+            })}
           </div>
-        )}
-        <div className="page-rail grid max-w-7xl gap-8 md:grid-cols-3">
-          {skillCategories.map(({ title, items }, index) => {
-            const Icon = skillIcons[index] ?? LayoutTemplate;
-            return (
-              <div key={title} className="card-soft p-7 transition hover:-translate-y-1">
-                <div className="flex items-center gap-4"><div className="icon-tile"><Icon className="h-5 w-5" /></div><h3 className="text-lg font-medium">{title}</h3></div>
-                <div className="mt-5 flex flex-wrap gap-2">{items.map((item) => <span key={item} className="chip">{item}</span>)}</div>
-              </div>
-            );
-          })}
         </div>
       </section>
 
@@ -718,7 +751,11 @@ function Index() {
                   </div>
                 </div>
                 <div className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`} aria-hidden="true">
-                  <span className="experience-diagram__track experience-diagram__track--outer" />
+                  <span className="experience-diagram__track experience-diagram__track--outer">
+                    {experienceBadges.map(({ Icon, left, top }) => (
+                      <span key={`${left}-${top}`} className="experience-diagram__badge" style={{ left, top }}><span><Icon /></span></span>
+                    ))}
+                  </span>
                   <span className="experience-diagram__track experience-diagram__track--inner" />
                   <span className="experience-diagram__core"><Code2 className="h-6 w-6" /></span>
                 </div>
