@@ -8,7 +8,7 @@ import { API_URL, apiRequest, assetUrl } from "@/lib/api";
 import { fetchPortfolio, type PortfolioData } from "@/lib/portfolio-api";
 import { portfolioCopy, type Locale } from "@/lib/portfolio-copy";
 import {
-  Briefcase, Code2, Database, ExternalLink, Facebook, Github, Instagram, LayoutTemplate,
+  Briefcase, Code2, Database, ExternalLink, Facebook, Github, Instagram, LayoutTemplate, Menu,
   GraduationCap, Mail, MapPin, MessageCircle, Moon, Palette, Phone, Sun, ListChecks, Wrench, X,
 } from "lucide-react";
 import handshake from "@/assets/handshake.jpg";
@@ -179,12 +179,21 @@ function groupSkills(skills: PortfolioData["skills"]) {
 function Index() {
   const [language, setLanguage] = useState<Locale>("fr");
   const [activeSection, setActiveSection] = useState("accueil");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
   const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
   const welcomeToastTimer = useRef<number | null>(null);
 
   const copy = portfolioCopy[language];
+  const navigationItems: Array<[string, string]> = [
+    [copy.navigation.home, "accueil"],
+    [copy.navigation.skills, "competences"],
+    [copy.navigation.experience, "experiences"],
+    [copy.navigation.projects, "projets"],
+    [copy.navigation.education, "education"],
+    [copy.navigation.contact, "contact"],
+  ];
   const portfolio = useQuery({ queryKey: ["portfolio"], queryFn: fetchPortfolio, retry: false, staleTime: 60_000 });
   const photoSrc = assetUrl(portfolio.data?.profile.photoUrl) ?? null;
   const projects = portfolio.data?.projects ?? [];
@@ -293,25 +302,30 @@ function Index() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="#accueil" className="-ml-6 flex items-center gap-3 text-lg font-medium xl:-ml-20">
-            {photoSrc && (
-              <img
-                src={photoSrc}
-                alt=""
-                className="h-11 w-11 rounded-full border object-cover"
-              />
-            )}
-            <span className="name-typeface">Théophile</span>
-          </a>
-          <nav className="hidden gap-8 text-sm font-medium md:flex lg:gap-10">
-            {[
-              [copy.navigation.home, "accueil"],
-              [copy.navigation.skills, "competences"],
-              [copy.navigation.experience, "experiences"],
-              [copy.navigation.projects, "projets"],
-              [copy.navigation.education, "education"],
-              [copy.navigation.contact, "contact"],
-            ].map(([l, id]) => (
+          <div className="-ml-6 flex items-center gap-3 xl:-ml-20">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
+              aria-label={mobileMenuOpen ? copy.navigation.closeMenu : copy.navigation.openMenu}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+            >
+              {mobileMenuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+            </button>
+            <a href="#accueil" className="flex items-center gap-3 text-lg font-medium">
+              {photoSrc && (
+                <img
+                  src={photoSrc}
+                  alt=""
+                  className="h-11 w-11 rounded-full border object-cover"
+                />
+              )}
+              <span className="name-typeface">Théophile</span>
+            </a>
+          </div>
+          <nav aria-label={copy.navigation.label} className="hidden gap-8 text-sm font-medium md:flex lg:gap-10">
+            {navigationItems.map(([label, id]) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -319,11 +333,35 @@ function Index() {
                 onClick={() => setActiveSection(id)}
                 className={`border-b-2 pb-1 transition-colors ${activeSection === id ? "border-brand text-brand" : "border-transparent hover:border-brand hover:text-brand"} ${id === "contact" ? "xl:-mr-16" : ""}`}
               >
-                {l}
+                {label}
               </a>
             ))}
           </nav>
         </div>
+        <nav
+          id="mobile-navigation"
+          aria-label={copy.navigation.label}
+          aria-hidden={!mobileMenuOpen}
+          className={`${mobileMenuOpen ? "block" : "hidden"} border-t border-border px-6 py-3 md:hidden`}
+        >
+          <div className="mx-auto flex max-w-6xl flex-col">
+            {navigationItems.map(([label, id]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={activeSection === id ? "location" : undefined}
+                onClick={() => {
+                  setActiveSection(id);
+                  setMobileMenuOpen(false);
+                }}
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${activeSection === id ? "bg-muted text-brand" : "text-foreground hover:bg-muted"}`}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
       <FloatingLanguageSelector language={language} onChange={changeLanguage} labels={copy.languageSelector} />
       <Toaster position="bottom-right" />
