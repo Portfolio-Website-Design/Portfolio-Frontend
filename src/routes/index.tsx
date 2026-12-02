@@ -302,17 +302,7 @@ function Index() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="-ml-6 flex items-center gap-3 xl:-ml-20">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
-              aria-label={mobileMenuOpen ? copy.navigation.closeMenu : copy.navigation.openMenu}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
-            >
-              {mobileMenuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-            </button>
+          <div className="flex items-center gap-3 xl:-ml-20">
             <a href="#accueil" className="flex items-center gap-3 text-lg font-medium">
               {photoSrc && (
                 <img
@@ -337,6 +327,16 @@ function Index() {
               </a>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
+            aria-label={mobileMenuOpen ? copy.navigation.closeMenu : copy.navigation.openMenu}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+          </button>
         </div>
         <nav
           id="mobile-navigation"
