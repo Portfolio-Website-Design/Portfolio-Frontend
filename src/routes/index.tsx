@@ -96,9 +96,176 @@ const orbitIcons = [
   iconEd94e3e6fae5dd09cd8f7652f4a01c3d,
   iconF63a855e59ad35defdbcee7b00edd0b7,
   iconF9a6129b0d10fd385e85a8cc50e25e15,
- 
 ];
 const WELCOME_TOAST_DURATION_MS = 8000;
+
+function HeroNetwork({ darkMode }: { darkMode: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const accent = darkMode ? "65, 200, 220" : "40, 109, 130";
+    const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; square: boolean }> = [];
+    const pointer = { x: 0, y: 0, active: false };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0;
+    let height = 0;
+    let animationFrame = 0;
+    let running = true;
+
+    function resize() {
+      const bounds = canvas.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context?.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      const count = Math.min(90, Math.max(22, Math.round((width * height) / 14000)));
+      particles.length = 0;
+      for (let index = 0; index < count; index += 1) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          size: 4 + Math.random() * 5,
+          square: Math.random() > 0.38,
+        });
+      }
+      draw(false);
+    }
+
+    function draw(advance: boolean) {
+      if (!context || !width || !height) return;
+      context.clearRect(0, 0, width, height);
+
+      if (advance && !reduceMotion) {
+        for (const particle of particles) {
+          if (pointer.active) {
+            const dx = particle.x - pointer.x;
+            const dy = particle.y - pointer.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance > 0 && distance < 205) {
+              const force = (1 - distance / 205) * 0.03;
+              particle.vx += (dx / distance) * force;
+              particle.vy += (dy / distance) * force;
+            }
+          }
+
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+          particle.vx *= 0.999;
+          particle.vy *= 0.999;
+          if (particle.x < 0 || particle.x > width) particle.vx *= -1;
+          if (particle.y < 0 || particle.y > height) particle.vy *= -1;
+          particle.x = Math.max(0, Math.min(width, particle.x));
+          particle.y = Math.max(0, Math.min(height, particle.y));
+        }
+      }
+
+      const linkDistance = Math.max(120, Math.min(185, width / 8));
+      for (let first = 0; first < particles.length; first += 1) {
+        const particle = particles[first];
+        for (let second = first + 1; second < particles.length; second += 1) {
+          const other = particles[second];
+          const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
+          if (distance < linkDistance) {
+            context.beginPath();
+            context.moveTo(particle.x, particle.y);
+            context.lineTo(other.x, other.y);
+            context.strokeStyle = `rgba(${accent}, ${(1 - distance / linkDistance) * (darkMode ? 0.42 : 0.38)})`;
+            context.lineWidth = 1.1;
+            context.stroke();
+          }
+        }
+      }
+
+      for (const particle of particles) {
+        context.fillStyle = `rgba(${accent}, ${darkMode ? 0.88 : 0.84})`;
+        context.shadowColor = `rgba(${accent}, 0.95)`;
+        context.shadowBlur = particle.size > 6 ? 16 : 9;
+        if (particle.square) {
+          context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
+        } else {
+          context.beginPath();
+          context.arc(particle.x, particle.y, particle.size / 2, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+
+      context.shadowBlur = 0;
+      if (pointer.active) {
+        for (const particle of particles) {
+          const distance = Math.hypot(particle.x - pointer.x, particle.y - pointer.y);
+          if (distance < 190) {
+            context.beginPath();
+            context.moveTo(particle.x, particle.y);
+            context.lineTo(pointer.x, pointer.y);
+            context.strokeStyle = `rgba(${accent}, ${(1 - distance / 190) * 0.6})`;
+            context.lineWidth = 1.4;
+            context.stroke();
+          }
+        }
+        const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 56);
+        glow.addColorStop(0, `rgba(${accent}, 0.34)`);
+        glow.addColorStop(1, `rgba(${accent}, 0)`);
+        context.fillStyle = glow;
+        context.fillRect(pointer.x - 56, pointer.y - 56, 112, 112);
+      }
+    }
+
+    function animate() {
+      if (!running) return;
+      draw(true);
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function handlePointerMove(event: PointerEvent) {
+      const bounds = canvas.getBoundingClientRect();
+      pointer.active = event.pointerType !== "touch"
+        && event.clientX >= bounds.left
+        && event.clientX <= bounds.right
+        && event.clientY >= bounds.top
+        && event.clientY <= bounds.bottom;
+      pointer.x = event.clientX - bounds.left;
+      pointer.y = event.clientY - bounds.top;
+      if (reduceMotion) draw(false);
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        window.cancelAnimationFrame(animationFrame);
+      } else if (!reduceMotion) {
+        animate();
+      }
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", handlePointerMove);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    if (!reduceMotion) animate();
+
+    return () => {
+      running = false;
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [darkMode]);
+
+  return (
+    <div className="hero-network" aria-hidden="true">
+      <canvas ref={canvasRef} className="hero-network__canvas" />
+    </div>
+  );
+}
 
 function ProfileOrbit({ portraitAlt, photoSrc }: { portraitAlt: string; photoSrc: string | null }) {
   const rings = [0, 1, 2].map((ringIndex) =>
@@ -183,7 +350,10 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
   const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
+  const [themeFlight, setThemeFlight] = useState<{ x: number; y: number; icon: "sun" | "moon" } | null>(null);
   const welcomeToastTimer = useRef<number | null>(null);
+  const themeTransitionTimer = useRef<number | null>(null);
+  const themeFlightRef = useRef<HTMLDivElement>(null);
 
   const copy = portfolioCopy[language];
   const navigationItems: Array<[string, string]> = [
@@ -200,6 +370,45 @@ function Index() {
   const skillCategories = portfolio.data ? groupSkills(portfolio.data.skills) : [];
   const experienceEntries = (portfolio.data?.experiences ?? []).map(({ period, company, role, description }) => ({ year: period, company, role, description }));
   const educationEntries = (portfolio.data?.education ?? []).map(({ degree, school, description, period }) => ({ degree, school, description, year: period }));
+
+  useEffect(() => {
+    const element = themeFlightRef.current;
+    if (!themeFlight || !element) return;
+
+    const start = { x: themeFlight.x, y: themeFlight.y };
+    const end = { x: 40, y: 40 };
+    const controlOne = {
+      x: start.x - Math.min(220, window.innerWidth * 0.18),
+      y: start.y - Math.min(280, window.innerHeight * 0.35),
+    };
+    const controlTwo = {
+      x: end.x + Math.min(220, window.innerWidth * 0.18),
+      y: end.y - Math.min(120, window.innerHeight * 0.15),
+    };
+    const keyframes = Array.from({ length: 25 }, (_, index) => {
+      const progress = index / 24;
+      const inverse = 1 - progress;
+      const x = inverse ** 3 * start.x
+        + 3 * inverse ** 2 * progress * controlOne.x
+        + 3 * inverse * progress ** 2 * controlTwo.x
+        + progress ** 3 * end.x;
+      const y = inverse ** 3 * start.y
+        + 3 * inverse ** 2 * progress * controlOne.y
+        + 3 * inverse * progress ** 2 * controlTwo.y
+        + progress ** 3 * end.y;
+      const scale = 0.7 + Math.sin(progress * Math.PI) * 0.42;
+      const opacity = progress < 0.08 ? progress / 0.08 : progress > 0.9 ? (1 - progress) / 0.1 : 1;
+
+      return {
+        offset: progress,
+        opacity,
+        transform: `translate3d(${x - 30}px, ${y - 30}px, 0) scale(${scale}) rotate(${progress * 180}deg)`,
+      };
+    });
+
+    const animation = element.animate(keyframes, { duration: 1450, easing: "linear", fill: "forwards" });
+    return () => animation.cancel();
+  }, [themeFlight]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -241,6 +450,8 @@ function Index() {
 
     return () => {
       if (welcomeToastTimer.current !== null) window.clearTimeout(welcomeToastTimer.current);
+      if (themeTransitionTimer.current !== null) window.clearTimeout(themeTransitionTimer.current);
+      document.documentElement.classList.remove("theme-transitioning");
     };
   }, []);
 
@@ -261,8 +472,24 @@ function Index() {
     }
   }
 
-  function toggleTheme() {
+  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
     const nextThemeIsDark = !darkMode;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setThemeFlight({
+        x: bounds.left + bounds.width / 2,
+        y: bounds.top + bounds.height / 2,
+        icon: nextThemeIsDark ? "moon" : "sun",
+      });
+    }
+    document.documentElement.classList.add("theme-transitioning");
+    if (themeTransitionTimer.current !== null) window.clearTimeout(themeTransitionTimer.current);
+    themeTransitionTimer.current = window.setTimeout(() => {
+      setThemeFlight(null);
+      document.documentElement.classList.remove("theme-transitioning");
+      themeTransitionTimer.current = null;
+    }, 1500);
+
     setDarkMode(nextThemeIsDark);
     document.documentElement.classList.toggle("dark", nextThemeIsDark);
     try {
@@ -394,13 +621,30 @@ function Index() {
         aria-label={darkMode ? copy.theme.switchToLight : copy.theme.switchToDark}
         aria-pressed={darkMode}
         title={`${darkMode ? copy.theme.dark : copy.theme.light}`}
-        className="fixed bottom-1 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="theme-toggle fixed bottom-1 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {darkMode ? <Sun aria-hidden="true" className="h-5 w-5" /> : <Moon aria-hidden="true" className="h-5 w-5" />}
+        <span key={darkMode ? "sun" : "moon"} className="theme-toggle__icon">
+          {darkMode
+            ? <Sun aria-hidden="true" className="h-5 w-5 text-amber-400" />
+            : <Moon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
+        </span>
       </button>
+      {themeFlight && (
+        <div
+          ref={themeFlightRef}
+          className={`theme-flight theme-flight--${themeFlight.icon}`}
+          style={{ transform: `translate3d(${themeFlight.x - 30}px, ${themeFlight.y - 30}px, 0)` }}
+          aria-hidden="true"
+        >
+          {themeFlight.icon === "sun"
+            ? <Sun className="theme-flight__icon theme-flight__icon--sun" />
+            : <Moon className="theme-flight__icon theme-flight__icon--moon" />}
+        </div>
+      )}
 
-      <section id="accueil" className="page-rail grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
-        <div>
+      <section id="accueil" className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
+        <HeroNetwork darkMode={darkMode} />
+        <div className="relative z-10">
           <h1 className="mt-6 text-5xl font-bold leading-tight md:text-6xl">
             <span className="hero-greeting">
               {Array.from(copy.hero.greeting).map((letter, index) =>
@@ -427,7 +671,7 @@ function Index() {
             <a href={cv} download="CV-Theophile-Ras.pdf" className="rounded-lg border border-foreground px-6 py-3 font-medium hover:bg-muted">{copy.hero.download}</a>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[34rem] xl:translate-x-20">
+        <div className="relative z-10 mx-auto w-full max-w-[34rem] xl:translate-x-20">
           <ProfileOrbit portraitAlt={copy.hero.portraitAlt} photoSrc={photoSrc} />
           <div className="card-soft absolute -bottom-2 right-0 flex items-center gap-2 px-4 py-3 text-sm font-medium">{copy.hero.role}</div>
         </div>
@@ -457,19 +701,26 @@ function Index() {
       <section id="experiences" className="py-24">
         <Title t={copy.experience.title} />
         <div className="page-rail relative max-w-7xl">
-          <div className="absolute left-1/2 top-0 hidden h-full w-px bg-brand-soft md:block" />
+          <div className="absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-brand/25 md:block" />
           <div className="space-y-12">
             {experienceEntries.map(({ year, company, role, description }, index) => (
-              <div key={`${year}-${company}-${role}`} className={`relative md:w-1/2 ${index % 2 ? "md:ml-auto md:pl-0" : "md:pr-0"}`}>
-                <span className={`absolute top-1/2 hidden h-2.5 w-2.5 rounded-full bg-brand md:block ${index % 2 ? "-left-[5px]" : "-right-[5px]"}`} />
-                <div className="card-soft flex gap-5 p-7">
-                  <div className="icon-tile shrink-0"><Briefcase className="h-5 w-5" /></div>
-                  <div>
-                    <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
-                    <h3 className="mt-3 text-xl font-medium">{company}</h3>
-                    <p className="font-medium text-brand">{role}</p>
-                    <p className="mt-2 text-muted-foreground">{description}</p>
+              <div key={`${year}-${company}-${role}`} className="relative md:grid md:grid-cols-2 md:items-center">
+                <div className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}>
+                  <span className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`} />
+                  <div className="card-soft flex gap-5 p-7">
+                    <div className="icon-tile shrink-0"><Briefcase className="h-5 w-5" /></div>
+                    <div>
+                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
+                      <h3 className="mt-3 text-xl font-medium">{company}</h3>
+                      <p className="font-medium text-brand">{role}</p>
+                      <p className="mt-2 text-muted-foreground">{description}</p>
+                    </div>
                   </div>
+                </div>
+                <div className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`} aria-hidden="true">
+                  <span className="experience-diagram__track experience-diagram__track--outer" />
+                  <span className="experience-diagram__track experience-diagram__track--inner" />
+                  <span className="experience-diagram__core"><Code2 className="h-6 w-6" /></span>
                 </div>
               </div>
             ))}
