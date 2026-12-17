@@ -125,6 +125,22 @@ const orbitIcons = [
   iconF9a6129b0d10fd385e85a8cc50e25e15,
 ];
 const WELCOME_TOAST_DURATION_MS = 8000;
+const THEME_TRANSITION_DURATION_MS = 2600;
+
+function getThemeFlightOffset(dx: number, dy: number, progress: number, radius: number) {
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0) return { x: 0, y: 0 };
+
+  const directionX = dx / distance;
+  const directionY = dy / distance;
+  const angle = progress * Math.PI * 2;
+  const orbitX = radius * (Math.sin(angle) * directionX - (1 - Math.cos(angle)) * directionY);
+  const orbitY = radius * (Math.sin(angle) * directionY + (1 - Math.cos(angle)) * directionX);
+  return {
+    x: progress * dx + orbitX,
+    y: progress * dy + orbitY,
+  };
+}
 
 function HeroNetwork({ darkMode }: { darkMode: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -136,7 +152,7 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
 
     const accent = darkMode ? "65, 200, 220" : "40, 109, 130";
     const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; square: boolean }> = [];
-    const pointer = { x: 0, y: 0, active: false };
+    const pointer = { x: 0, y: 0, directionX: 0, directionY: 0, active: false };
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
     let height = 0;
@@ -181,6 +197,9 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
               const force = (1 - distance / 205) * 0.03;
               particle.vx += (dx / distance) * force;
               particle.vy += (dy / distance) * force;
+              const pointerFlow = (1 - distance / 205) * 0.012;
+              particle.vx += pointer.directionX * pointerFlow;
+              particle.vy += pointer.directionY * pointerFlow;
             }
           }
 
@@ -193,6 +212,8 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
           particle.x = Math.max(0, Math.min(width, particle.x));
           particle.y = Math.max(0, Math.min(height, particle.y));
         }
+        pointer.directionX *= 0.94;
+        pointer.directionY *= 0.94;
       }
 
       const linkDistance = Math.max(120, Math.min(185, width / 8));
@@ -254,13 +275,27 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
 
     function handlePointerMove(event: PointerEvent) {
       const bounds = canvas.getBoundingClientRect();
-      pointer.active = event.pointerType !== "touch"
+      const isInside = event.pointerType !== "touch"
         && event.clientX >= bounds.left
         && event.clientX <= bounds.right
         && event.clientY >= bounds.top
         && event.clientY <= bounds.bottom;
-      pointer.x = event.clientX - bounds.left;
-      pointer.y = event.clientY - bounds.top;
+      if (isInside) {
+        const nextX = event.clientX - bounds.left;
+        const nextY = event.clientY - bounds.top;
+        if (pointer.active) {
+          const directionX = nextX - pointer.x;
+          const directionY = nextY - pointer.y;
+          const distance = Math.hypot(directionX, directionY);
+          if (distance > 0) {
+            pointer.directionX = directionX / distance;
+            pointer.directionY = directionY / distance;
+          }
+        }
+        pointer.x = nextX;
+        pointer.y = nextY;
+      }
+      pointer.active = isInside;
       if (reduceMotion) draw(false);
     }
 
@@ -377,7 +412,14 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
   const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
-  const [themeFlight, setThemeFlight] = useState<{ x: number; y: number; icon: "sun" | "moon" } | null>(null);
+  const [themeFlight, setThemeFlight] = useState<{
+    x: number;
+    y: number;
+    dx: number;
+    dy: number;
+    radius: number;
+    icon: "sun" | "moon";
+  } | null>(null);
   const welcomeToastTimer = useRef<number | null>(null);
   const themeTransitionTimer = useRef<number | null>(null);
   const themeFlightRef = useRef<HTMLDivElement>(null);
@@ -402,38 +444,22 @@ function Index() {
     const element = themeFlightRef.current;
     if (!themeFlight || !element) return;
 
-    const start = { x: themeFlight.x, y: themeFlight.y };
-    const end = { x: 40, y: 40 };
-    const controlOne = {
-      x: start.x - Math.min(220, window.innerWidth * 0.18),
-      y: start.y - Math.min(280, window.innerHeight * 0.35),
-    };
-    const controlTwo = {
-      x: end.x + Math.min(220, window.innerWidth * 0.18),
-      y: end.y - Math.min(120, window.innerHeight * 0.15),
-    };
-    const keyframes = Array.from({ length: 25 }, (_, index) => {
-      const progress = index / 24;
-      const inverse = 1 - progress;
-      const x = inverse ** 3 * start.x
-        + 3 * inverse ** 2 * progress * controlOne.x
-        + 3 * inverse * progress ** 2 * controlTwo.x
-        + progress ** 3 * end.x;
-      const y = inverse ** 3 * start.y
-        + 3 * inverse ** 2 * progress * controlOne.y
-        + 3 * inverse * progress ** 2 * controlTwo.y
-        + progress ** 3 * end.y;
-      const scale = 0.7 + Math.sin(progress * Math.PI) * 0.42;
-      const opacity = progress < 0.08 ? progress / 0.08 : progress > 0.9 ? (1 - progress) / 0.1 : 1;
+    const startX = themeFlight.x - 40;
+    const startY = themeFlight.y - 40;
+    const keyframes = Array.from({ length: 49 }, (_, index) => {
+      const progress = index / 48;
+      const offset = getThemeFlightOffset(themeFlight.dx, themeFlight.dy, progress, themeFlight.radius);
+      const opacity = progress > 0.94 ? (1 - progress) / 0.06 : 1;
 
       return {
         offset: progress,
         opacity,
-        transform: `translate3d(${x - 30}px, ${y - 30}px, 0) scale(${scale}) rotate(${progress * 180}deg)`,
+        transform: `translate3d(${startX + offset.x}px, ${startY + offset.y}px, 0)`,
       };
     });
 
-    const animation = element.animate(keyframes, { duration: 1450, easing: "linear", fill: "forwards" });
+    const animation = element.animate(keyframes, { duration: THEME_TRANSITION_DURATION_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+    animation.onfinish = () => setThemeFlight(null);
     return () => animation.cancel();
   }, [themeFlight]);
 
@@ -500,30 +526,47 @@ function Index() {
   }
 
   function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
-    const nextThemeIsDark = !darkMode;
+    const root = document.documentElement;
+    const nextThemeIsDark = !root.classList.contains("dark");
     const bounds = event.currentTarget.getBoundingClientRect();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setThemeFlight({
-        x: bounds.left + bounds.width / 2,
-        y: bounds.top + bounds.height / 2,
-        icon: nextThemeIsDark ? "moon" : "sun",
-      });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    const targetX = Math.min(40, window.innerWidth / 2);
+    const targetY = Math.min(40, window.innerHeight / 2);
+    const radius = Math.min(96, Math.max(64, Math.min(window.innerWidth, window.innerHeight) * 0.18));
+    const flight = reducedMotion ? null : {
+      x,
+      y,
+      dx: targetX - x,
+      dy: targetY - y,
+      radius,
+      icon: nextThemeIsDark ? "moon" as const : "sun" as const,
+    };
+
+    function applyTheme() {
+      setDarkMode(nextThemeIsDark);
+      setThemeFlight(flight);
+      root.classList.toggle("dark", nextThemeIsDark);
+      try {
+        window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
+      } catch {
+        // The current page still updates when storage is unavailable.
+      }
     }
-    document.documentElement.classList.add("theme-transitioning");
+
+    if (reducedMotion) {
+      applyTheme();
+      return;
+    }
+
+    root.classList.add("theme-transitioning");
     if (themeTransitionTimer.current !== null) window.clearTimeout(themeTransitionTimer.current);
     themeTransitionTimer.current = window.setTimeout(() => {
-      setThemeFlight(null);
-      document.documentElement.classList.remove("theme-transitioning");
+      root.classList.remove("theme-transitioning");
       themeTransitionTimer.current = null;
-    }, 1500);
-
-    setDarkMode(nextThemeIsDark);
-    document.documentElement.classList.toggle("dark", nextThemeIsDark);
-    try {
-      window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
-    } catch {
-      // The current page still updates when storage is unavailable.
-    }
+    }, THEME_TRANSITION_DURATION_MS);
+    applyTheme();
   }
 
   function dismissWelcomeToast() {
@@ -652,23 +695,22 @@ function Index() {
       >
         <span key={darkMode ? "sun" : "moon"} className="theme-toggle__icon">
           {darkMode
-            ? <Sun aria-hidden="true" className="h-5 w-5 text-amber-400" />
-            : <Moon aria-hidden="true" className="h-5 w-5 text-muted-foreground" />}
+            ? <Sun aria-hidden="true" className="h-6 w-6 text-amber-500" />
+            : <Moon aria-hidden="true" className="h-6 w-6 text-indigo-600" />}
         </span>
       </button>
       {themeFlight && (
         <div
           ref={themeFlightRef}
           className={`theme-flight theme-flight--${themeFlight.icon}`}
-          style={{ transform: `translate3d(${themeFlight.x - 30}px, ${themeFlight.y - 30}px, 0)` }}
+          style={{ transform: `translate3d(${themeFlight.x - 40}px, ${themeFlight.y - 40}px, 0)` }}
           aria-hidden="true"
         >
           {themeFlight.icon === "sun"
-            ? <Sun className="theme-flight__icon theme-flight__icon--sun" />
-            : <Moon className="theme-flight__icon theme-flight__icon--moon" />}
+            ? <Sun className="theme-flight__icon" />
+            : <Moon className="theme-flight__icon" />}
         </div>
       )}
-
       <section id="accueil" className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
         <HeroNetwork darkMode={darkMode} />
         <div className="relative z-10">
