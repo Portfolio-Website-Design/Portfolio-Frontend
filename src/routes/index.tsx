@@ -125,7 +125,8 @@ const orbitIcons = [
   iconF9a6129b0d10fd385e85a8cc50e25e15,
 ];
 const WELCOME_TOAST_DURATION_MS = 8000;
-const THEME_TRANSITION_DURATION_MS = 2600;
+const THEME_TRANSITION_DURATION_MS = 3000;
+const THEME_FLIGHT_HOLD_PROGRESS = 0.14;
 
 function getThemeFlightOffset(dx: number, dy: number, progress: number, radius: number) {
   const distance = Math.hypot(dx, dy);
@@ -446,17 +447,22 @@ function Index() {
 
     const startX = themeFlight.x - 40;
     const startY = themeFlight.y - 40;
-    const keyframes = Array.from({ length: 49 }, (_, index) => {
+    const startTransform = `translate3d(${startX}px, ${startY}px, 0)`;
+    const keyframes = [
+      { offset: 0, opacity: 1, transform: startTransform },
+      { offset: THEME_FLIGHT_HOLD_PROGRESS, opacity: 1, transform: startTransform },
+      ...Array.from({ length: 49 }, (_, index) => {
       const progress = index / 48;
       const offset = getThemeFlightOffset(themeFlight.dx, themeFlight.dy, progress, themeFlight.radius);
       const opacity = progress > 0.94 ? (1 - progress) / 0.06 : 1;
 
       return {
-        offset: progress,
+        offset: THEME_FLIGHT_HOLD_PROGRESS + (1 - THEME_FLIGHT_HOLD_PROGRESS) * progress,
         opacity,
         transform: `translate3d(${startX + offset.x}px, ${startY + offset.y}px, 0)`,
       };
-    });
+      }),
+    ];
 
     const animation = element.animate(keyframes, { duration: THEME_TRANSITION_DURATION_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
     animation.onfinish = () => setThemeFlight(null);
