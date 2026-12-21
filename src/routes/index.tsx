@@ -497,9 +497,11 @@ function Index() {
       return;
     }
 
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-    const radius = Math.hypot(centerX, centerY);
+    const startX = window.innerWidth / 2;
+    const startY = window.innerHeight / 2;
+    const endX = 48;
+    const endY = 48;
+    const radius = Math.hypot(window.innerWidth - endX, window.innerHeight - endY);
     const icon = nextThemeIsDark ? "moon" : "sun";
     const easing = "cubic-bezier(0.65, 0, 0.35, 1)";
 
@@ -512,8 +514,21 @@ function Index() {
 
     transition.ready.then(() => {
       document.documentElement.animate(
-        { clipPath: [`circle(0px at ${centerX}px ${centerY}px)`, `circle(${radius}px at ${centerX}px ${centerY}px)`] },
+        {
+          clipPath: [
+            `circle(0px at ${startX}px ${startY}px)`,
+            `circle(${radius}px at ${endX}px ${endY}px)`,
+          ],
+        },
         { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(root)" },
+      );
+
+      document.documentElement.animate(
+        [
+          { translate: "0px 0px" },
+          { translate: `${endX - startX}px ${endY - startY}px` },
+        ],
+        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(theme-icon)" },
       );
 
       document.documentElement.animate(
