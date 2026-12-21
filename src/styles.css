@@ -167,27 +167,35 @@
   }
 }
 
-.theme-circle {
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(theme-icon) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+.theme-transition-icon {
+  view-transition-name: theme-icon;
   position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 2147483647;
+  top: 50%;
+  left: 50%;
   display: grid;
-  width: 100px;
-  height: 100px;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
   place-items: center;
-  border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.3));
 }
 
-.theme-circle--sun {
-  background: radial-gradient(circle, oklch(0.97 0.15 95), oklch(0.88 0.17 85) 75%);
-}
 
-.theme-circle--moon {
-  background: radial-gradient(circle, oklch(0.3 0.08 265), oklch(0.18 0.06 265) 75%);
-}
 
 @layer components {
   .chip {

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
@@ -395,9 +396,8 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
   const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
-  const [themeCircle, setThemeCircle] = useState<{ x: number; y: number; radius: number; icon: "sun" | "moon" } | null>(null);
+  const [themeIcon, setThemeIcon] = useState<"sun" | "moon" | null>(null);
   const welcomeToastTimer = useRef<number | null>(null);
-  const themeCircleRef = useRef<HTMLDivElement>(null);
 
   const copy = portfolioCopy[language];
   const navigationItems: Array<[string, string]> = [
@@ -415,25 +415,6 @@ function Index() {
   const experienceEntries = (portfolio.data?.experiences ?? []).map(({ period, company, role, description }) => ({ year: period, company, role, description }));
   const educationEntries = (portfolio.data?.education ?? []).map(({ degree, school, description, period }) => ({ degree, school, description, year: period }));
 
-
-  useEffect(() => {
-    const element = themeCircleRef.current;
-    if (!themeCircle || !element) return;
-
-    const left = themeCircle.x - 50;
-    const top = themeCircle.y - 50;
-    const scale = themeCircle.radius / 50;
-    const animation = element.animate(
-      [
-        { transform: `translate3d(${left}px, ${top}px, 0) scale(0)`, opacity: 1 },
-        { transform: `translate3d(${left}px, ${top}px, 0) scale(${scale})`, opacity: 1, offset: 0.8 },
-        { transform: `translate3d(${left}px, ${top}px, 0) scale(${scale})`, opacity: 0 },
-      ],
-      { duration: THEME_TRANSITION_DURATION_MS, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
-    );
-    animation.onfinish = () => setThemeCircle(null);
-    return () => animation.cancel();
-  }, [themeCircle]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -496,25 +477,58 @@ function Index() {
     }
   }
 
-  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
+  function toggleTheme() {
     const root = document.documentElement;
     const nextThemeIsDark = !root.classList.contains("dark");
-    const bounds = event.currentTarget.getBoundingClientRect();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const x = bounds.left + bounds.width / 2;
-    const y = bounds.top + bounds.height / 2;
-    const coverRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
-    root.classList.toggle("dark", nextThemeIsDark);
-    setDarkMode(nextThemeIsDark);
-    try {
-      window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
-    } catch {
-      // The current page still updates when storage is unavailable.
+    const applyTheme = () => {
+      root.classList.toggle("dark", nextThemeIsDark);
+      setDarkMode(nextThemeIsDark);
+      try {
+        window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
+      } catch {
+        // The current page still updates when storage is unavailable.
+      }
+    };
+
+    if (reducedMotion || !document.startViewTransition) {
+      applyTheme();
+      return;
     }
 
-    if (reducedMotion) return;
-    setThemeCircle({ x, y, radius: coverRadius, icon: nextThemeIsDark ? "moon" : "sun" });
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const radius = Math.hypot(centerX, centerY);
+    const icon = nextThemeIsDark ? "moon" : "sun";
+    const easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        applyTheme();
+        setThemeIcon(icon);
+      });
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${centerX}px ${centerY}px)`, `circle(${radius}px at ${centerX}px ${centerY}px)`] },
+        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(root)" },
+      );
+
+      document.documentElement.animate(
+        [
+          { transform: "scale(0.6)", opacity: 0 },
+          { transform: "scale(1)", opacity: 1, offset: 0.15 },
+          { transform: "scale(1)", opacity: 1, offset: 0.7 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(theme-icon)" },
+      );
+    }, () => undefined);
+
+    const clearIcon = () => setThemeIcon(null);
+    transition.finished.then(clearIcon, clearIcon);
   }
 
   function dismissWelcomeToast() {
@@ -648,15 +662,11 @@ function Index() {
         </span>
       </button>
 
-      {themeCircle && (
-        <div
-          ref={themeCircleRef}
-          className={`theme-circle theme-circle--${themeCircle.icon}`}
-          aria-hidden="true"
-        >
-          {themeCircle.icon === "sun"
-            ? <Sun className="h-10 w-10 text-amber-900" />
-            : <Moon className="h-10 w-10 text-indigo-100" />}
+      {themeIcon && (
+        <div className="theme-transition-icon" aria-hidden="true">
+          {themeIcon === "sun"
+            ? <Sun className="h-16 w-16 fill-amber-400 text-amber-500" />
+            : <Moon className="h-16 w-16 fill-indigo-200 text-indigo-200" />}
         </div>
       )}
       <section id="accueil" className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
