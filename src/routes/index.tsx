@@ -66,6 +66,12 @@ const experienceBadges = [
   { Icon: CssIcon, left: "6.7%", top: "75%" },
 ];
 
+const educationBadges = [
+  { Icon: Code2, left: "50%", top: "0%" },
+  { Icon: Database, left: "93.3%", top: "75%" },
+  { Icon: LayoutTemplate, left: "6.7%", top: "75%" },
+];
+
 import cv from "@/assets/CV/CV - ThéophileRas.pdf";
 
 export const Route = createFileRoute("/")({
@@ -125,25 +131,9 @@ const orbitIcons = [
   iconF9a6129b0d10fd385e85a8cc50e25e15,
 ];
 const WELCOME_TOAST_DURATION_MS = 8000;
-const THEME_TRANSITION_DURATION_MS = 3000;
-const THEME_FLIGHT_HOLD_PROGRESS = 0.14;
+const THEME_TRANSITION_DURATION_MS = 1100;
 
-function getThemeFlightOffset(dx: number, dy: number, progress: number, radius: number) {
-  const distance = Math.hypot(dx, dy);
-  if (distance === 0) return { x: 0, y: 0 };
-
-  const directionX = dx / distance;
-  const directionY = dy / distance;
-  const angle = progress * Math.PI * 2;
-  const orbitX = radius * (Math.sin(angle) * directionX - (1 - Math.cos(angle)) * directionY);
-  const orbitY = radius * (Math.sin(angle) * directionY + (1 - Math.cos(angle)) * directionX);
-  return {
-    x: progress * dx + orbitX,
-    y: progress * dy + orbitY,
-  };
-}
-
-function HeroNetwork({ darkMode }: { darkMode: boolean }) {
+function HeroNetwork() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -151,7 +141,7 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const accent = darkMode ? "65, 200, 220" : "40, 109, 130";
+    const accent = "207, 99, 45";
     const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; square: boolean }> = [];
     const pointer = { x: 0, y: 0, directionX: 0, directionY: 0, active: false };
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -217,41 +207,21 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
         pointer.directionY *= 0.94;
       }
 
-      const linkDistance = Math.max(120, Math.min(185, width / 8));
-      for (let first = 0; first < particles.length; first += 1) {
-        const particle = particles[first];
-        for (let second = first + 1; second < particles.length; second += 1) {
-          const other = particles[second];
-          const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
-          if (distance < linkDistance) {
-            context.beginPath();
-            context.moveTo(particle.x, particle.y);
-            context.lineTo(other.x, other.y);
-            context.strokeStyle = `rgba(${accent}, ${(1 - distance / linkDistance) * (darkMode ? 0.42 : 0.38)})`;
-            context.lineWidth = 1.1;
-            context.stroke();
-          }
-        }
-      }
-
-      for (const particle of particles) {
-        context.fillStyle = `rgba(${accent}, ${darkMode ? 0.88 : 0.84})`;
-        context.shadowColor = `rgba(${accent}, 0.95)`;
-        context.shadowBlur = particle.size > 6 ? 16 : 9;
-        if (particle.square) {
-          context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
-        } else {
-          context.beginPath();
-          context.arc(particle.x, particle.y, particle.size / 2, 0, Math.PI * 2);
-          context.fill();
-        }
-      }
-
-      context.shadowBlur = 0;
       if (pointer.active) {
         for (const particle of particles) {
           const distance = Math.hypot(particle.x - pointer.x, particle.y - pointer.y);
           if (distance < 190) {
+            context.fillStyle = `rgba(${accent}, ${(1 - distance / 190) * 0.84})`;
+            context.shadowColor = `rgba(${accent}, 0.95)`;
+            context.shadowBlur = particle.size > 6 ? 16 : 9;
+            if (particle.square) {
+              context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
+            } else {
+              context.beginPath();
+              context.arc(particle.x, particle.y, particle.size / 2, 0, Math.PI * 2);
+              context.fill();
+            }
+            context.shadowBlur = 0;
             context.beginPath();
             context.moveTo(particle.x, particle.y);
             context.lineTo(pointer.x, pointer.y);
@@ -269,7 +239,11 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
     }
 
     function animate() {
-      if (!running) return;
+      if (!running || !pointer.active) {
+        animationFrame = 0;
+        draw(false);
+        return;
+      }
       draw(true);
       animationFrame = window.requestAnimationFrame(animate);
     }
@@ -297,13 +271,22 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
         pointer.y = nextY;
       }
       pointer.active = isInside;
-      if (reduceMotion) draw(false);
+      if (reduceMotion) {
+        draw(false);
+      } else if (isInside && animationFrame === 0) {
+        animate();
+      } else if (!isInside) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        draw(false);
+      }
     }
 
     function handleVisibilityChange() {
       if (document.hidden) {
         window.cancelAnimationFrame(animationFrame);
-      } else if (!reduceMotion) {
+        animationFrame = 0;
+      } else if (!reduceMotion && pointer.active) {
         animate();
       }
     }
@@ -312,7 +295,6 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", handlePointerMove);
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    if (!reduceMotion) animate();
 
     return () => {
       running = false;
@@ -321,7 +303,7 @@ function HeroNetwork({ darkMode }: { darkMode: boolean }) {
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [darkMode]);
+  }, []);
 
   return (
     <div className="hero-network" aria-hidden="true">
@@ -413,17 +395,9 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
   const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
-  const [themeFlight, setThemeFlight] = useState<{
-    x: number;
-    y: number;
-    dx: number;
-    dy: number;
-    radius: number;
-    icon: "sun" | "moon";
-  } | null>(null);
+  const [themeCircle, setThemeCircle] = useState<{ x: number; y: number; radius: number; icon: "sun" | "moon" } | null>(null);
   const welcomeToastTimer = useRef<number | null>(null);
-  const themeTransitionTimer = useRef<number | null>(null);
-  const themeFlightRef = useRef<HTMLDivElement>(null);
+  const themeCircleRef = useRef<HTMLDivElement>(null);
 
   const copy = portfolioCopy[language];
   const navigationItems: Array<[string, string]> = [
@@ -441,33 +415,25 @@ function Index() {
   const experienceEntries = (portfolio.data?.experiences ?? []).map(({ period, company, role, description }) => ({ year: period, company, role, description }));
   const educationEntries = (portfolio.data?.education ?? []).map(({ degree, school, description, period }) => ({ degree, school, description, year: period }));
 
+
   useEffect(() => {
-    const element = themeFlightRef.current;
-    if (!themeFlight || !element) return;
+    const element = themeCircleRef.current;
+    if (!themeCircle || !element) return;
 
-    const startX = themeFlight.x - 40;
-    const startY = themeFlight.y - 40;
-    const startTransform = `translate3d(${startX}px, ${startY}px, 0)`;
-    const keyframes = [
-      { offset: 0, opacity: 1, transform: startTransform },
-      { offset: THEME_FLIGHT_HOLD_PROGRESS, opacity: 1, transform: startTransform },
-      ...Array.from({ length: 49 }, (_, index) => {
-      const progress = index / 48;
-      const offset = getThemeFlightOffset(themeFlight.dx, themeFlight.dy, progress, themeFlight.radius);
-      const opacity = progress > 0.94 ? (1 - progress) / 0.06 : 1;
-
-      return {
-        offset: THEME_FLIGHT_HOLD_PROGRESS + (1 - THEME_FLIGHT_HOLD_PROGRESS) * progress,
-        opacity,
-        transform: `translate3d(${startX + offset.x}px, ${startY + offset.y}px, 0)`,
-      };
-      }),
-    ];
-
-    const animation = element.animate(keyframes, { duration: THEME_TRANSITION_DURATION_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
-    animation.onfinish = () => setThemeFlight(null);
+    const left = themeCircle.x - 50;
+    const top = themeCircle.y - 50;
+    const scale = themeCircle.radius / 50;
+    const animation = element.animate(
+      [
+        { transform: `translate3d(${left}px, ${top}px, 0) scale(0)`, opacity: 1 },
+        { transform: `translate3d(${left}px, ${top}px, 0) scale(${scale})`, opacity: 1, offset: 0.8 },
+        { transform: `translate3d(${left}px, ${top}px, 0) scale(${scale})`, opacity: 0 },
+      ],
+      { duration: THEME_TRANSITION_DURATION_MS, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
+    );
+    animation.onfinish = () => setThemeCircle(null);
     return () => animation.cancel();
-  }, [themeFlight]);
+  }, [themeCircle]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -509,8 +475,7 @@ function Index() {
 
     return () => {
       if (welcomeToastTimer.current !== null) window.clearTimeout(welcomeToastTimer.current);
-      if (themeTransitionTimer.current !== null) window.clearTimeout(themeTransitionTimer.current);
-      document.documentElement.classList.remove("theme-transitioning");
+
     };
   }, []);
 
@@ -538,41 +503,18 @@ function Index() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const x = bounds.left + bounds.width / 2;
     const y = bounds.top + bounds.height / 2;
-    const targetX = Math.min(40, window.innerWidth / 2);
-    const targetY = Math.min(40, window.innerHeight / 2);
-    const radius = Math.min(96, Math.max(64, Math.min(window.innerWidth, window.innerHeight) * 0.18));
-    const flight = reducedMotion ? null : {
-      x,
-      y,
-      dx: targetX - x,
-      dy: targetY - y,
-      radius,
-      icon: nextThemeIsDark ? "moon" as const : "sun" as const,
-    };
+    const coverRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
-    function applyTheme() {
-      setDarkMode(nextThemeIsDark);
-      setThemeFlight(flight);
-      root.classList.toggle("dark", nextThemeIsDark);
-      try {
-        window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
-      } catch {
-        // The current page still updates when storage is unavailable.
-      }
+    root.classList.toggle("dark", nextThemeIsDark);
+    setDarkMode(nextThemeIsDark);
+    try {
+      window.localStorage.setItem("theme", nextThemeIsDark ? "dark" : "light");
+    } catch {
+      // The current page still updates when storage is unavailable.
     }
 
-    if (reducedMotion) {
-      applyTheme();
-      return;
-    }
-
-    root.classList.add("theme-transitioning");
-    if (themeTransitionTimer.current !== null) window.clearTimeout(themeTransitionTimer.current);
-    themeTransitionTimer.current = window.setTimeout(() => {
-      root.classList.remove("theme-transitioning");
-      themeTransitionTimer.current = null;
-    }, THEME_TRANSITION_DURATION_MS);
-    applyTheme();
+    if (reducedMotion) return;
+    setThemeCircle({ x, y, radius: coverRadius, icon: nextThemeIsDark ? "moon" : "sun" });
   }
 
   function dismissWelcomeToast() {
@@ -705,20 +647,20 @@ function Index() {
             : <Moon aria-hidden="true" className="h-6 w-6 text-indigo-600" />}
         </span>
       </button>
-      {themeFlight && (
+
+      {themeCircle && (
         <div
-          ref={themeFlightRef}
-          className={`theme-flight theme-flight--${themeFlight.icon}`}
-          style={{ transform: `translate3d(${themeFlight.x - 40}px, ${themeFlight.y - 40}px, 0)` }}
+          ref={themeCircleRef}
+          className={`theme-circle theme-circle--${themeCircle.icon}`}
           aria-hidden="true"
         >
-          {themeFlight.icon === "sun"
-            ? <Sun className="theme-flight__icon" />
-            : <Moon className="theme-flight__icon" />}
+          {themeCircle.icon === "sun"
+            ? <Sun className="h-10 w-10 text-amber-900" />
+            : <Moon className="h-10 w-10 text-indigo-100" />}
         </div>
       )}
       <section id="accueil" className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
-        <HeroNetwork darkMode={darkMode} />
+        <HeroNetwork />
         <div className="relative z-10">
           <h1 className="mt-6 text-5xl font-bold leading-tight md:text-6xl">
             <span className="hero-greeting">
@@ -854,19 +796,30 @@ function Index() {
       <section id="education" className="py-24">
         <Title t={copy.education.title} />
         <div className="page-rail relative max-w-7xl">
-          <div className="absolute left-1/2 top-0 hidden h-full w-px bg-brand-soft md:block" />
+          <div className="absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-brand/25 md:block" />
           <div className="space-y-12">
             {educationEntries.map(({ degree, school, description, year }, index) => (
-              <div key={degree} className={`relative md:w-1/2 ${index % 2 ? "md:ml-auto md:pl-0" : "md:pr-0"}`}>
-                <span className={`absolute top-1/2 hidden h-2.5 w-2.5 rounded-full bg-brand md:block ${index % 2 ? "-left-[5px]" : "-right-[5px]"}`} />
-                <div className="card-soft flex gap-5 p-7">
-                  <div className="icon-tile shrink-0"><GraduationCap className="h-5 w-5" /></div>
-                  <div>
-                    <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
-                    <h3 className="mt-3 text-xl font-medium">{degree}</h3>
-                    <p className="font-medium text-brand">{school}</p>
-                    <p className="mt-2 text-muted-foreground">{description}</p>
+              <div key={degree} className="relative md:grid md:grid-cols-2 md:items-center">
+                <div className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}>
+                  <span className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`} />
+                  <div className="card-soft flex gap-5 p-7">
+                    <div className="icon-tile shrink-0"><GraduationCap className="h-5 w-5" /></div>
+                    <div>
+                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
+                      <h3 className="mt-3 text-xl font-medium">{degree}</h3>
+                      <p className="font-medium text-brand">{school}</p>
+                      <p className="mt-2 text-muted-foreground">{description}</p>
+                    </div>
                   </div>
+                </div>
+                <div className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`} aria-hidden="true">
+                  <span className="experience-diagram__track experience-diagram__track--outer">
+                    {educationBadges.map(({ Icon, left, top }) => (
+                      <span key={`${left}-${top}`} className="experience-diagram__badge" style={{ left, top }}><span><Icon /></span></span>
+                    ))}
+                  </span>
+                  <span className="experience-diagram__track experience-diagram__track--inner" />
+                  <span className="experience-diagram__core"><GraduationCap className="h-6 w-6" /></span>
                 </div>
               </div>
             ))}
