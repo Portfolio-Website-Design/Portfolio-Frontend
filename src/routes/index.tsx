@@ -715,7 +715,7 @@ function Index() {
         </div>
         <div className="relative z-10 mx-auto w-full max-w-[34rem] xl:translate-x-20">
           <ProfileOrbit portraitAlt={copy.hero.portraitAlt} photoSrc={photoSrc} />
-          <div className="card-soft absolute -bottom-2 right-0 flex items-center gap-2 px-4 py-3 text-sm font-medium">{copy.hero.role}</div>
+          <div className="card-soft absolute -bottom-5 right-0 md:-bottom-2 flex items-center gap-2 px-4 py-3 text-sm font-medium">{copy.hero.role}</div>
         </div>
       </section>
       <section id="competences" className={`skills-section relative isolate overflow-hidden bg-surface py-24 ${activeSection === "competences" ? "skills-section--active" : ""}`}>

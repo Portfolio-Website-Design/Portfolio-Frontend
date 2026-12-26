@@ -689,6 +689,7 @@
 @media (max-width: 767px) {
   .profile-orbit {
     width: calc(100% + 2rem);
+    margin-inline: -1rem;
   }
 
   .page-rail {
