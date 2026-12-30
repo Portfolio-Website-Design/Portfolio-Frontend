@@ -33,6 +33,52 @@ export function clearToken() {
   }
 }
 
+const SESSION_REFRESH_MS = 5 * 1000;
+
+let refreshInFlight: Promise<void> | null = null;
+
+async function refreshSession() {
+  const currentToken = getToken();
+  if (!currentToken) return;
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = apiRequest<{ token: string }>("/api/auth/refresh", {
+    method: "POST",
+    auth: true,
+  })
+    .then(({ token }) => {
+      // Do not replace a token after logout or a subsequent login.
+      if (getToken() === currentToken) setToken(token);
+    })
+    .catch((error: unknown) => {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        console.error("Échec du renouvellement de la session", error);
+      }
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    });
+
+  return refreshInFlight;
+}
+
+export function startSessionRefresh() {
+  const onVisible = () => {
+    if (!document.hidden) void refreshSession();
+  };
+  const onOnline = () => void refreshSession();
+  void refreshSession();
+  const timer = window.setInterval(() => void refreshSession(), SESSION_REFRESH_MS);
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("online", onOnline);
+
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("online", onOnline);
+  };
+}
+
 export function assetUrl(path: string | null | undefined) {
   return path ? `${API_URL}${path}` : null;
 }
@@ -55,7 +101,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? "GET",
     headers,
-    body: options.formData ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
+    body:
+      options.formData ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
   });
 
   if (response.status === 204) return undefined as T;

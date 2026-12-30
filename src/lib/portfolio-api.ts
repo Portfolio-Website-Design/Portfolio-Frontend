@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, assetUrl } from "./api";
 
 export type Experience = {
   id: number;
@@ -52,8 +52,27 @@ export type PortfolioData = {
   projects: Project[];
 };
 
-export function fetchPortfolio() {
-  return apiRequest<PortfolioData>("/api/portfolio");
+const IMAGE_WAIT_MS = 2500;
+
+function preloadImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+    image.onload = image.onerror = () => resolve();
+    image.src = src;
+  });
+}
+
+export async function fetchPortfolio() {
+  const data = await apiRequest<PortfolioData>("/api/portfolio");
+  const images = [data.profile.photoUrl, ...data.projects.map((project) => project.imageUrl)]
+    .map(assetUrl)
+    .filter((src): src is string => src !== null);
+  // A slow image must not hold the whole page back.
+  await Promise.race([
+    Promise.all(images.map(preloadImage)),
+    new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS)),
+  ]);
+  return data;
 }
 
 export type ProjectImage = { id: string; url: string };

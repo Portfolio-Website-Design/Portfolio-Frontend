@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { GraduationCap, LayoutDashboard, Loader2, LogOut, Briefcase, Camera, Code2, ListChecks, ExternalLink, Mail } from "lucide-react";
+import { GraduationCap, LayoutDashboard, LogOut, Briefcase, Camera, Code2, ListChecks, ExternalLink, Mail } from "lucide-react";
+import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/ui/button";
-import { apiRequest, ApiError, clearToken, getToken } from "@/lib/api";
+import { apiRequest, ApiError, clearToken, getToken, startSessionRefresh } from "@/lib/api";
 
 export const Route = createFileRoute("/admin/_protected")({
   component: ProtectedLayout,
@@ -37,13 +38,11 @@ function ProtectedLayout() {
       });
   }, [navigate]);
 
-  if (!ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface">
-        <Loader2 className="h-8 w-8 animate-spin text-brand" aria-label="Chargement" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (ready) return startSessionRefresh();
+  }, [ready]);
+
+  if (!ready) return <LoadingScreen />;
 
   return (
     <AdminShell>

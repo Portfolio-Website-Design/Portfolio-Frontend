@@ -5,12 +5,31 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
+import { LoadingScreen } from "@/components/loading-screen";
 import { API_URL, apiRequest, assetUrl } from "@/lib/api";
 import { fetchPortfolio, type PortfolioData } from "@/lib/portfolio-api";
 import { portfolioCopy, type Locale } from "@/lib/portfolio-copy";
 import {
-  Briefcase, Code2, Database, ExternalLink, Facebook, Github, Instagram, LayoutTemplate, Menu,
-  GraduationCap, Mail, MapPin, MessageCircle, Moon, Palette, Phone, Sun, ListChecks, Wrench, X,
+  Briefcase,
+  Code2,
+  Database,
+  ExternalLink,
+  Facebook,
+  Github,
+  Instagram,
+  LayoutTemplate,
+  Menu,
+  GraduationCap,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Moon,
+  Palette,
+  Phone,
+  Sun,
+  ListChecks,
+  Wrench,
+  X,
 } from "lucide-react";
 import handshake from "@/assets/handshake.jpg";
 import icon14779d4968d4999239dc8264fdd026cc from "@/assets/icons/14779d4968d4999239dc8264fdd026cc.jpg";
@@ -28,7 +47,6 @@ import icon91237f1eca767ef74d722ca534f9281a from "@/assets/icons/91237f1eca767ef
 import icon9ae8ceaa543d93d321a63d4f6f1b120d from "@/assets/icons/9ae8ceaa543d93d321a63d4f6f1b120d.jpg";
 import icon9cc241c59d401c0fd99b1e47c2f90551 from "@/assets/icons/9cc241c59d401c0fd99b1e47c2f90551.jpg";
 
-
 import iconA2ed6ed30e28d9c32766ca082a401581 from "@/assets/icons/a2ed6ed30e28d9c32766ca082a401581.jpg";
 import iconA95aadde4325065401dc6942ea5dad90 from "@/assets/icons/a95aadde4325065401dc6942ea5dad90.jpg";
 import iconC7b8113247fecd83bd9b5ed5bd3f34d5 from "@/assets/icons/c7b8113247fecd83bd9b5ed5bd3f34d5.jpg";
@@ -43,21 +61,47 @@ import iconF9a6129b0d10fd385e85a8cc50e25e15 from "@/assets/icons/f9a6129b0d10fd3
 const JsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <rect width="24" height="24" rx="2" fill="#F7DF1E" />
-    <text x="12" y="16.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" fill="#000">JS</text>
+    <text
+      x="12"
+      y="16.5"
+      textAnchor="middle"
+      fontFamily="Arial, sans-serif"
+      fontSize="10"
+      fontWeight="700"
+      fill="#000"
+    >
+      JS
+    </text>
   </svg>
 );
 
 const PythonIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.3v.6H5.9S2 6.2 2 11s3.4 4.6 3.4 4.6h2v-2.2s-.1-3.4 3.3-3.4h4.6s3.2.1 3.2-3.1V4.9S19.5 2 11.9 2zm-2.5 1.8a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" fill="#3776AB" />
-    <path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.3v-.6h6.1s3.9.4 3.9-4.4-3.4-4.6-3.4-4.6h-2v2.2s.1 3.4-3.3 3.4H8.7s-3.2-.1-3.2 3.1v4.7S4.5 22 12.1 22zm2.5-1.8a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z" fill="#FFD43B" />
+    <path
+      d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.3v.6H5.9S2 6.2 2 11s3.4 4.6 3.4 4.6h2v-2.2s-.1-3.4 3.3-3.4h4.6s3.2.1 3.2-3.1V4.9S19.5 2 11.9 2zm-2.5 1.8a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"
+      fill="#3776AB"
+    />
+    <path
+      d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1h-4.3v-.6h6.1s3.9.4 3.9-4.4-3.4-4.6-3.4-4.6h-2v2.2s.1 3.4-3.3 3.4H8.7s-3.2-.1-3.2 3.1v4.7S4.5 22 12.1 22zm2.5-1.8a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z"
+      fill="#FFD43B"
+    />
   </svg>
 );
 
 const CssIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 1.5h18l-1.65 18.4L12 23l-7.35-3.1z" fill="#1572B6" />
-    <text x="12" y="16" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize="13" fontWeight="700" fill="#fff">3</text>
+    <text
+      x="12"
+      y="16"
+      textAnchor="middle"
+      fontFamily="Arial, sans-serif"
+      fontSize="13"
+      fontWeight="700"
+      fill="#fff"
+    >
+      3
+    </text>
   </svg>
 );
 
@@ -105,21 +149,20 @@ const socialLinks = [
 ];
 const orbitIcons = [
   icon14779d4968d4999239dc8264fdd026cc,
- 
+
   icon1d963dce52d6527abc02fc4d37337b09,
   icon2c54f65a03c35ac90f5c73b92da39779,
   icon499b1d8f955acd1d3ec30f217eddfa2a,
   icon4a417d1f8cab870d4e93498ae1ae2d21,
   icon521843744a6b97eb7083216a3c2e895b,
- 
+
   icon66ec3b7a760749c090592af88ad71c7b,
   icon808c8c39f0e1e76d75deb0de23ada852,
 
   icon91237f1eca767ef74d722ca534f9281a,
   icon9ae8ceaa543d93d321a63d4f6f1b120d,
   icon9cc241c59d401c0fd99b1e47c2f90551,
-  
-  
+
   iconA2ed6ed30e28d9c32766ca082a401581,
   iconA95aadde4325065401dc6942ea5dad90,
   iconC7b8113247fecd83bd9b5ed5bd3f34d5,
@@ -143,7 +186,14 @@ function HeroNetwork() {
     if (!canvas || !context) return;
 
     const accent = "207, 99, 45";
-    const particles: Array<{ x: number; y: number; vx: number; vy: number; size: number; square: boolean }> = [];
+    const particles: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      square: boolean;
+    }> = [];
     const pointer = { x: 0, y: 0, directionX: 0, directionY: 0, active: false };
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
@@ -216,7 +266,12 @@ function HeroNetwork() {
             context.shadowColor = `rgba(${accent}, 0.95)`;
             context.shadowBlur = particle.size > 6 ? 16 : 9;
             if (particle.square) {
-              context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
+              context.fillRect(
+                particle.x - particle.size / 2,
+                particle.y - particle.size / 2,
+                particle.size,
+                particle.size,
+              );
             } else {
               context.beginPath();
               context.arc(particle.x, particle.y, particle.size / 2, 0, Math.PI * 2);
@@ -231,7 +286,14 @@ function HeroNetwork() {
             context.stroke();
           }
         }
-        const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 56);
+        const glow = context.createRadialGradient(
+          pointer.x,
+          pointer.y,
+          0,
+          pointer.x,
+          pointer.y,
+          56,
+        );
         glow.addColorStop(0, `rgba(${accent}, 0.34)`);
         glow.addColorStop(1, `rgba(${accent}, 0)`);
         context.fillStyle = glow;
@@ -251,11 +313,12 @@ function HeroNetwork() {
 
     function handlePointerMove(event: PointerEvent) {
       const bounds = canvas.getBoundingClientRect();
-      const isInside = event.pointerType !== "touch"
-        && event.clientX >= bounds.left
-        && event.clientX <= bounds.right
-        && event.clientY >= bounds.top
-        && event.clientY <= bounds.bottom;
+      const isInside =
+        event.pointerType !== "touch" &&
+        event.clientX >= bounds.left &&
+        event.clientX <= bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY <= bounds.bottom;
       if (isInside) {
         const nextX = event.clientX - bounds.left;
         const nextY = event.clientY - bounds.top;
@@ -330,7 +393,11 @@ function ProfileOrbit({ portraitAlt, photoSrc }: { portraitAlt: string; photoSrc
   return (
     <div className="profile-orbit">
       {rings.map((icons, ringIndex) => (
-        <div key={ringIndex} className={`profile-orbit__ring profile-orbit__ring--${ringIndex + 1}`} aria-hidden="true">
+        <div
+          key={ringIndex}
+          className={`profile-orbit__ring profile-orbit__ring--${ringIndex + 1}`}
+          aria-hidden="true"
+        >
           {icons.map(({ src, left, top }) => (
             <div key={src} className="profile-orbit__badge" style={{ left, top }}>
               <img src={src} alt="" />
@@ -340,18 +407,27 @@ function ProfileOrbit({ portraitAlt, photoSrc }: { portraitAlt: string; photoSrc
       ))}
       <div className="profile-orbit__portrait">
         {photoSrc && (
-          <img
-            src={photoSrc}
-            alt={portraitAlt}
-            className="h-full w-full object-cover"
-          />
+          <img src={photoSrc} alt={portraitAlt} className="h-full w-full object-cover" />
         )}
       </div>
     </div>
   );
 }
 
-function FloatingLanguageSelector({ language, labels, onChange }: { language: Locale; labels: { currentFrench: string; currentEnglish: string; switchToEnglish: string; switchToFrench: string }; onChange: (language: Locale) => void }) {
+function FloatingLanguageSelector({
+  language,
+  labels,
+  onChange,
+}: {
+  language: Locale;
+  labels: {
+    currentFrench: string;
+    currentEnglish: string;
+    switchToEnglish: string;
+    switchToFrench: string;
+  };
+  onChange: (language: Locale) => void;
+}) {
   function toggleLanguage() {
     onChange(language === "fr" ? "en" : "fr");
   }
@@ -376,7 +452,9 @@ function FloatingLanguageSelector({ language, labels, onChange }: { language: Lo
 function Title({ t, sub, big }: { t: string; sub?: string; big?: boolean }) {
   return (
     <div className="page-rail mb-14 text-left">
-      <h2 className={big ? "text-4xl font-bold md:text-5xl" : "text-3xl font-medium md:text-4xl"}>{t}</h2>
+      <h2 className={big ? "text-4xl font-bold md:text-5xl" : "text-3xl font-medium md:text-4xl"}>
+        {t}
+      </h2>
       {sub && <p className="mt-2 text-muted-foreground">{sub}</p>}
       <div className="section-bar" />
     </div>
@@ -385,7 +463,8 @@ function Title({ t, sub, big }: { t: string; sub?: string; big?: boolean }) {
 
 function groupSkills(skills: PortfolioData["skills"]) {
   const groups = new Map<string, string[]>();
-  for (const skill of skills) groups.set(skill.category, [...(groups.get(skill.category) ?? []), skill.name]);
+  for (const skill of skills)
+    groups.set(skill.category, [...(groups.get(skill.category) ?? []), skill.name]);
   return [...groups].map(([title, items]) => ({ title, items }));
 }
 
@@ -395,7 +474,9 @@ function Index() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const [darkMode, setDarkMode] = useState(false);
-  const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">("visible");
+  const [welcomeToastState, setWelcomeToastState] = useState<"visible" | "closing" | "hidden">(
+    "visible",
+  );
   const [themeIcon, setThemeIcon] = useState<"sun" | "moon" | null>(null);
   const welcomeToastTimer = useRef<number | null>(null);
 
@@ -408,13 +489,21 @@ function Index() {
     [copy.navigation.education, "education"],
     [copy.navigation.contact, "contact"],
   ];
-  const portfolio = useQuery({ queryKey: ["portfolio"], queryFn: fetchPortfolio, retry: false, staleTime: 60_000 });
+  const portfolio = useQuery({
+    queryKey: ["portfolio"],
+    queryFn: fetchPortfolio,
+    retry: false,
+    staleTime: 0,
+  });
   const photoSrc = assetUrl(portfolio.data?.profile.photoUrl) ?? null;
   const projects = portfolio.data?.projects ?? [];
   const skillCategories = portfolio.data ? groupSkills(portfolio.data.skills) : [];
-  const experienceEntries = (portfolio.data?.experiences ?? []).map(({ period, company, role, description }) => ({ year: period, company, role, description }));
-  const educationEntries = (portfolio.data?.education ?? []).map(({ degree, school, description, period }) => ({ degree, school, description, year: period }));
-
+  const experienceEntries = (portfolio.data?.experiences ?? []).map(
+    ({ period, company, role, description }) => ({ year: period, company, role, description }),
+  );
+  const educationEntries = (portfolio.data?.education ?? []).map(
+    ({ degree, school, description, period }) => ({ degree, school, description, year: period }),
+  );
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -437,7 +526,10 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    welcomeToastTimer.current = window.setTimeout(() => setWelcomeToastState("closing"), WELCOME_TOAST_DURATION_MS);
+    welcomeToastTimer.current = window.setTimeout(
+      () => setWelcomeToastState("closing"),
+      WELCOME_TOAST_DURATION_MS,
+    );
     try {
       const savedLanguage = window.localStorage.getItem("portfolio-language");
       if (savedLanguage === "fr" || savedLanguage === "en") setLanguage(savedLanguage);
@@ -450,22 +542,29 @@ function Index() {
     } catch {
       // Storage may be disabled; use the system preference instead.
     }
-    const shouldUseDark = savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const shouldUseDark = savedTheme
+      ? savedTheme === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
     setDarkMode(shouldUseDark);
     document.documentElement.classList.toggle("dark", shouldUseDark);
 
     return () => {
       if (welcomeToastTimer.current !== null) window.clearTimeout(welcomeToastTimer.current);
-
     };
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = copy.metadata.title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", copy.metadata.description);
-    document.querySelector('meta[property="og:title"]')?.setAttribute("content", copy.metadata.title);
-    document.querySelector('meta[property="og:description"]')?.setAttribute("content", copy.metadata.socialDescription);
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", copy.metadata.description);
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", copy.metadata.title);
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", copy.metadata.socialDescription);
   }, [copy.metadata.description, copy.metadata.socialDescription, copy.metadata.title, language]);
 
   function changeLanguage(nextLanguage: Locale) {
@@ -512,35 +611,50 @@ function Index() {
       });
     });
 
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${startX}px ${startY}px)`,
-            `circle(${radius}px at ${endX}px ${endY}px)`,
+    transition.ready.then(
+      () => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${startX}px ${startY}px)`,
+              `circle(${radius}px at ${endX}px ${endY}px)`,
+            ],
+          },
+          {
+            duration: THEME_TRANSITION_DURATION_MS,
+            easing,
+            fill: "both",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+
+        document.documentElement.animate(
+          [{ translate: "0px 0px" }, { translate: `${endX - startX}px ${endY - startY}px` }],
+          {
+            duration: THEME_TRANSITION_DURATION_MS,
+            easing,
+            fill: "both",
+            pseudoElement: "::view-transition-new(theme-icon)",
+          },
+        );
+
+        document.documentElement.animate(
+          [
+            { transform: "scale(0.6)", opacity: 0 },
+            { transform: "scale(1)", opacity: 1, offset: 0.15 },
+            { transform: "scale(1)", opacity: 1, offset: 0.7 },
+            { transform: "scale(1)", opacity: 0 },
           ],
-        },
-        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(root)" },
-      );
-
-      document.documentElement.animate(
-        [
-          { translate: "0px 0px" },
-          { translate: `${endX - startX}px ${endY - startY}px` },
-        ],
-        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(theme-icon)" },
-      );
-
-      document.documentElement.animate(
-        [
-          { transform: "scale(0.6)", opacity: 0 },
-          { transform: "scale(1)", opacity: 1, offset: 0.15 },
-          { transform: "scale(1)", opacity: 1, offset: 0.7 },
-          { transform: "scale(1)", opacity: 0 },
-        ],
-        { duration: THEME_TRANSITION_DURATION_MS, easing, fill: "both", pseudoElement: "::view-transition-new(theme-icon)" },
-      );
-    }, () => undefined);
+          {
+            duration: THEME_TRANSITION_DURATION_MS,
+            easing,
+            fill: "both",
+            pseudoElement: "::view-transition-new(theme-icon)",
+          },
+        );
+      },
+      () => undefined,
+    );
 
     const clearIcon = () => setThemeIcon(null);
     transition.finished.then(clearIcon, clearIcon);
@@ -574,21 +688,21 @@ function Index() {
   }
   return (
     <div className="min-h-screen">
+      {portfolio.isPending && <LoadingScreen message={copy.dataStatus.loading} />}
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3 xl:-ml-20">
             <a href="#accueil" className="flex items-center gap-3 text-lg font-medium">
               {photoSrc && (
-                <img
-                  src={photoSrc}
-                  alt=""
-                  className="h-11 w-11 rounded-full border object-cover"
-                />
+                <img src={photoSrc} alt="" className="h-11 w-11 rounded-full border object-cover" />
               )}
               <span className="name-typeface">Théophile</span>
             </a>
           </div>
-          <nav aria-label={copy.navigation.label} className="hidden gap-8 text-sm font-medium md:flex lg:gap-10">
+          <nav
+            aria-label={copy.navigation.label}
+            className="hidden gap-8 text-sm font-medium md:flex lg:gap-10"
+          >
             {navigationItems.map(([label, id]) => (
               <a
                 key={id}
@@ -609,7 +723,11 @@ function Index() {
             aria-controls="mobile-navigation"
             className="flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
-            {mobileMenuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
+            {mobileMenuOpen ? (
+              <X aria-hidden="true" className="h-6 w-6" />
+            ) : (
+              <Menu aria-hidden="true" className="h-6 w-6" />
+            )}
           </button>
         </div>
         <nav
@@ -637,7 +755,11 @@ function Index() {
           </div>
         </nav>
       </header>
-      <FloatingLanguageSelector language={language} onChange={changeLanguage} labels={copy.languageSelector} />
+      <FloatingLanguageSelector
+        language={language}
+        onChange={changeLanguage}
+        labels={copy.languageSelector}
+      />
       <Toaster position="bottom-right" />
       {welcomeToastState !== "hidden" && (
         <div
@@ -650,7 +772,12 @@ function Index() {
           }}
           className={`fixed left-4 right-4 top-20 z-[60] mx-auto flex w-fit items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg sm:left-auto sm:right-6 sm:mx-0 ${welcomeToastState === "closing" ? "welcome-toast-exit" : "welcome-toast-enter"}`}
         >
-          <span className={`welcome-wave ${welcomeToastState === "closing" ? "welcome-wave-stopped" : ""}`} aria-hidden="true">👋</span>
+          <span
+            className={`welcome-wave ${welcomeToastState === "closing" ? "welcome-wave-stopped" : ""}`}
+            aria-hidden="true"
+          >
+            👋
+          </span>
           <span className="text-sm font-medium">{copy.toast.welcome}</span>
           <button
             type="button"
@@ -671,26 +798,35 @@ function Index() {
         className="theme-toggle fixed bottom-1 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span key={darkMode ? "sun" : "moon"} className="theme-toggle__icon">
-          {darkMode
-            ? <Sun aria-hidden="true" className="h-6 w-6 text-amber-500" />
-            : <Moon aria-hidden="true" className="h-6 w-6 text-indigo-600" />}
+          {darkMode ? (
+            <Sun aria-hidden="true" className="h-6 w-6 text-amber-500" />
+          ) : (
+            <Moon aria-hidden="true" className="h-6 w-6 text-indigo-600" />
+          )}
         </span>
       </button>
 
       {themeIcon && (
         <div className="theme-transition-icon" aria-hidden="true">
-          {themeIcon === "sun"
-            ? <Sun className="h-16 w-16 fill-amber-400 text-amber-500" />
-            : <Moon className="h-16 w-16 fill-indigo-200 text-indigo-200" />}
+          {themeIcon === "sun" ? (
+            <Sun className="h-16 w-16 fill-amber-400 text-amber-500" />
+          ) : (
+            <Moon className="h-16 w-16 fill-indigo-200 text-indigo-200" />
+          )}
         </div>
       )}
-      <section id="accueil" className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2">
+      <section
+        id="accueil"
+        className="page-rail relative isolate grid max-w-6xl scroll-mt-28 items-center gap-12 pb-10 pt-4 md:grid-cols-2"
+      >
         <HeroNetwork />
         <div className="relative z-10">
           <h1 className="mt-6 text-5xl font-bold leading-tight md:text-6xl">
             <span className="hero-greeting">
               {Array.from(copy.hero.greeting).map((letter, index) =>
-                letter === " " ? " " : (
+                letter === " " ? (
+                  " "
+                ) : (
                   <span
                     key={index}
                     className="hero-greeting__letter"
@@ -705,40 +841,86 @@ function Index() {
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">{copy.hero.description}</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {["JavaScript", "TypeScript", "Vue", "React", "Node.js"].map((s) => <span key={s} className="chip">{s}</span>)}
+            {["JavaScript", "TypeScript", "Vue", "React", "Node.js"].map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
+            ))}
           </div>
-          <p className="mt-6 flex items-center gap-1 font-medium text-brand"><MapPin className="h-5 w-5" /> {copy.hero.location}</p>
+          <p className="mt-6 flex items-center gap-1 font-medium text-brand">
+            <MapPin className="h-5 w-5" /> {copy.hero.location}
+          </p>
           <div className="mt-8 flex gap-4">
-            <a href="#contact" className="rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground hover:opacity-90">{copy.hero.contact}</a>
-            <a href={cv} download="CV-Theophile-Ras.pdf" className="rounded-lg border border-foreground px-6 py-3 font-medium hover:bg-muted">{copy.hero.download}</a>
+            <a
+              href="#contact"
+              className="rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground hover:opacity-90"
+            >
+              {copy.hero.contact}
+            </a>
+            <a
+              href={cv}
+              download="CV-Theophile-Ras.pdf"
+              className="rounded-lg border border-foreground px-6 py-3 font-medium hover:bg-muted"
+            >
+              {copy.hero.download}
+            </a>
           </div>
         </div>
         <div className="relative z-10 mx-auto w-full max-w-[34rem] xl:translate-x-20">
           <ProfileOrbit portraitAlt={copy.hero.portraitAlt} photoSrc={photoSrc} />
-          <div className="card-soft absolute -bottom-5 right-0 md:-bottom-2 flex items-center gap-2 px-4 py-3 text-sm font-medium">{copy.hero.role}</div>
+          <div className="card-soft absolute -bottom-5 right-0 md:-bottom-2 flex items-center gap-2 px-4 py-3 text-sm font-medium">
+            {copy.hero.role}
+          </div>
         </div>
       </section>
-      <section id="competences" className={`skills-section relative isolate overflow-hidden bg-surface py-24 ${activeSection === "competences" ? "skills-section--active" : ""}`}>
+      <section
+        id="competences"
+        className={`skills-section relative isolate overflow-hidden bg-surface py-24 ${activeSection === "competences" ? "skills-section--active" : ""}`}
+      >
         <div className="skills-section__backdrop" aria-hidden="true">
           <span className="skills-section__orb skills-section__orb--primary" />
           <span className="skills-section__orb skills-section__orb--secondary" />
         </div>
         <div className="relative z-10">
           <Title t={copy.skills.title} sub={copy.skills.subtitle} big />
-          {portfolio.isPending && <p role="status" className="page-rail text-muted-foreground">{copy.dataStatus.loading}</p>}
+          {portfolio.isPending && (
+            <p role="status" className="page-rail text-muted-foreground">
+              {copy.dataStatus.loading}
+            </p>
+          )}
           {portfolio.isError && !portfolio.data && (
-            <div role="alert" className="page-rail flex flex-wrap items-center gap-4 text-muted-foreground">
+            <div
+              role="alert"
+              className="page-rail flex flex-wrap items-center gap-4 text-muted-foreground"
+            >
               <p>{copy.dataStatus.error}</p>
-              <Button variant="outline" onClick={() => void portfolio.refetch()}>{copy.fallback.retry}</Button>
+              <Button variant="outline" onClick={() => void portfolio.refetch()}>
+                {copy.fallback.retry}
+              </Button>
             </div>
           )}
           <div className="skills-section__grid page-rail grid max-w-7xl gap-8 md:grid-cols-3">
             {skillCategories.map(({ title, items }, index) => {
               const Icon = skillIcons[index] ?? LayoutTemplate;
               return (
-                <div key={title} className="skills-section__card card-soft p-7 transition hover:-translate-y-1" style={{ animationDelay: `${index * 100}ms` }}>
-                  <div className="flex items-center gap-4"><div className="icon-tile"><Icon className="h-5 w-5" /></div><h3 className="text-lg font-medium">{title}</h3></div>
-                  <div className="mt-5 flex flex-wrap gap-2">{items.map((item) => <span key={item} className="chip">{item}</span>)}</div>
+                <div
+                  key={title}
+                  className="skills-section__card card-soft p-7 transition hover:-translate-y-1"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="icon-tile">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-lg font-medium">{title}</h3>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {items.map((item) => (
+                      <span key={item} className="chip">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               );
             })}
@@ -752,27 +934,51 @@ function Index() {
           <div className="absolute left-1/2 top-0 hidden h-full w-px -translate-x-1/2 bg-brand/25 md:block" />
           <div className="space-y-12">
             {experienceEntries.map(({ year, company, role, description }, index) => (
-              <div key={`${year}-${company}-${role}`} className="relative md:grid md:grid-cols-2 md:items-center">
-                <div className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}>
-                  <span className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`} />
+              <div
+                key={`${year}-${company}-${role}`}
+                className="relative md:grid md:grid-cols-2 md:items-center"
+              >
+                <div
+                  className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}
+                >
+                  <span
+                    className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`}
+                  />
                   <div className="card-soft flex gap-5 p-7">
-                    <div className="icon-tile shrink-0"><Briefcase className="h-5 w-5" /></div>
+                    <div className="icon-tile shrink-0">
+                      <Briefcase className="h-5 w-5" />
+                    </div>
                     <div>
-                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
+                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">
+                        {year}
+                      </span>
                       <h3 className="mt-3 text-xl font-medium">{company}</h3>
                       <p className="font-medium text-brand">{role}</p>
                       <p className="mt-2 text-muted-foreground">{description}</p>
                     </div>
                   </div>
                 </div>
-                <div className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`} aria-hidden="true">
+                <div
+                  className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`}
+                  aria-hidden="true"
+                >
                   <span className="experience-diagram__track experience-diagram__track--outer">
                     {experienceBadges.map(({ Icon, left, top }) => (
-                      <span key={`${left}-${top}`} className="experience-diagram__badge" style={{ left, top }}><span><Icon /></span></span>
+                      <span
+                        key={`${left}-${top}`}
+                        className="experience-diagram__badge"
+                        style={{ left, top }}
+                      >
+                        <span>
+                          <Icon />
+                        </span>
+                      </span>
                     ))}
                   </span>
                   <span className="experience-diagram__track experience-diagram__track--inner" />
-                  <span className="experience-diagram__core"><Code2 className="h-6 w-6" /></span>
+                  <span className="experience-diagram__core">
+                    <Code2 className="h-6 w-6" />
+                  </span>
                 </div>
               </div>
             ))}
@@ -786,10 +992,22 @@ function Index() {
           {projects.map((project) => {
             const imageSrc = assetUrl(project.imageUrl);
             return (
-              <article key={project.id} className="card-soft dark:bg-card overflow-hidden transition hover:-translate-y-1">
-                <Link to="/projets/$projectId" params={{ projectId: String(project.id) }} className="block">
+              <article
+                key={project.id}
+                className="card-soft dark:bg-card overflow-hidden transition hover:-translate-y-1"
+              >
+                <Link
+                  to="/projets/$projectId"
+                  params={{ projectId: String(project.id) }}
+                  className="block"
+                >
                   {imageSrc ? (
-                    <img src={imageSrc} alt={project.title} loading="lazy" decoding="async" className="h-48 w-full object-cover" />
+                    <img
+                      src={imageSrc}
+                      alt={project.title}
+                      decoding="async"
+                      className="h-48 w-full object-cover"
+                    />
                   ) : (
                     <div className="flex h-48 items-center justify-center bg-muted text-brand">
                       <Code2 className="h-10 w-10" aria-hidden="true" />
@@ -798,8 +1016,16 @@ function Index() {
                   <div className="p-6">
                     <h3 className="text-xl font-medium">{project.title}</h3>
                     <p className="mt-3 line-clamp-2 text-muted-foreground">{project.description}</p>
-                    <div className="mt-5 flex flex-wrap gap-2">{project.stack.map((item) => <span key={item} className="chip font-medium">{item}</span>)}</div>
-                    <span className="mt-5 inline-block font-medium text-brand">{copy.projects.viewProject}</span>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.stack.map((item) => (
+                        <span key={item} className="chip font-medium">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="mt-5 inline-block font-medium text-brand">
+                      {copy.projects.viewProject}
+                    </span>
                   </div>
                 </Link>
                 {project.liveUrl && (
@@ -825,26 +1051,47 @@ function Index() {
           <div className="space-y-12">
             {educationEntries.map(({ degree, school, description, year }, index) => (
               <div key={degree} className="relative md:grid md:grid-cols-2 md:items-center">
-                <div className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}>
-                  <span className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`} />
+                <div
+                  className={`relative ${index % 2 ? "md:col-start-2 md:pl-8 before:absolute before:left-0" : "md:pr-8 before:absolute before:right-0"} before:top-1/2 before:hidden before:w-8 before:border-t before:border-dashed before:border-brand/50 before:content-[''] md:before:block`}
+                >
+                  <span
+                    className={`absolute top-1/2 z-10 hidden h-3 w-3 -translate-y-1/2 rounded-full border-2 border-background bg-brand shadow-[0_0_0_3px_var(--color-brand-soft)] md:block ${index % 2 ? "-left-1.5" : "-right-1.5"}`}
+                  />
                   <div className="card-soft flex gap-5 p-7">
-                    <div className="icon-tile shrink-0"><GraduationCap className="h-5 w-5" /></div>
+                    <div className="icon-tile shrink-0">
+                      <GraduationCap className="h-5 w-5" />
+                    </div>
                     <div>
-                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">{year}</span>
+                      <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand">
+                        {year}
+                      </span>
                       <h3 className="mt-3 text-xl font-medium">{degree}</h3>
                       <p className="font-medium text-brand">{school}</p>
                       <p className="mt-2 text-muted-foreground">{description}</p>
                     </div>
                   </div>
                 </div>
-                <div className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`} aria-hidden="true">
+                <div
+                  className={`experience-diagram hidden md:block ${index % 2 ? "md:left-1/4" : "md:left-3/4"}`}
+                  aria-hidden="true"
+                >
                   <span className="experience-diagram__track experience-diagram__track--outer">
                     {educationBadges.map(({ Icon, left, top }) => (
-                      <span key={`${left}-${top}`} className="experience-diagram__badge" style={{ left, top }}><span><Icon /></span></span>
+                      <span
+                        key={`${left}-${top}`}
+                        className="experience-diagram__badge"
+                        style={{ left, top }}
+                      >
+                        <span>
+                          <Icon />
+                        </span>
+                      </span>
                     ))}
                   </span>
                   <span className="experience-diagram__track experience-diagram__track--inner" />
-                  <span className="experience-diagram__core"><GraduationCap className="h-6 w-6" /></span>
+                  <span className="experience-diagram__core">
+                    <GraduationCap className="h-6 w-6" />
+                  </span>
                 </div>
               </div>
             ))}
@@ -861,11 +1108,20 @@ function Index() {
             <p className="font-medium text-brand">{copy.contact.role}</p>
             <p className="mt-4 text-muted-foreground">{copy.contact.availability}</p>
             <ul className="mt-3 space-y-3 text-sm">
-              <li className="flex items-center gap-3"><Phone className="h-5 w-5" /> +261 14 348 63</li>
-              <li className="flex items-center gap-3"><Mail className="h-5 w-5" /> <a href="mailto:rasolofosontheophile43@gmail.com">{copy.contact.professionalEmail}</a></li>
+              <li className="flex items-center gap-3">
+                <Phone className="h-5 w-5" /> +261 14 348 63
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="h-5 w-5" />{" "}
+                <a href="mailto:rasolofosontheophile43@gmail.com">
+                  {copy.contact.professionalEmail}
+                </a>
+              </li>
               <li className="flex items-center gap-3">
                 <MessageCircle className="h-5 w-5" />
-                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener">{copy.contact.whatsapp}</a>
+                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener">
+                  {copy.contact.whatsapp}
+                </a>
               </li>
             </ul>
             <p className="mt-8 font-medium">{copy.contact.follow}</p>
@@ -886,16 +1142,40 @@ function Index() {
           </div>
           <form className="card-soft space-y-5 p-9" onSubmit={onSubmit}>
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="text-sm font-medium">{copy.contact.form.name}<input name="name" required maxLength={100} className="field" /></label>
-              <label className="text-sm font-medium">{copy.contact.form.phone}<input name="phone" maxLength={30} className="field" /></label>
+              <label className="text-sm font-medium">
+                {copy.contact.form.name}
+                <input name="name" required maxLength={100} className="field" />
+              </label>
+              <label className="text-sm font-medium">
+                {copy.contact.form.phone}
+                <input name="phone" maxLength={30} className="field" />
+              </label>
             </div>
-            <label className="block text-sm font-medium">{copy.contact.form.email}<input name="email" type="email" maxLength={255} required className="field" /></label>
-            <label className="block text-sm font-medium">{copy.contact.form.subject}<input name="subject" maxLength={200} className="field" /></label>
-            <label className="block text-sm font-medium">{copy.contact.form.message}<textarea name="message" required maxLength={5000} rows={6} className="field" /></label>
-            <button disabled={status === "loading"} className="w-full disabled:opacity-60 rounded-lg bg-primary py-3 font-medium text-primary-foreground hover:opacity-90">{status === "loading" ? copy.contact.form.sending : copy.contact.form.submit}</button>
+            <label className="block text-sm font-medium">
+              {copy.contact.form.email}
+              <input name="email" type="email" maxLength={255} required className="field" />
+            </label>
+            <label className="block text-sm font-medium">
+              {copy.contact.form.subject}
+              <input name="subject" maxLength={200} className="field" />
+            </label>
+            <label className="block text-sm font-medium">
+              {copy.contact.form.message}
+              <textarea name="message" required maxLength={5000} rows={6} className="field" />
+            </label>
+            <button
+              disabled={status === "loading"}
+              className="w-full disabled:opacity-60 rounded-lg bg-primary py-3 font-medium text-primary-foreground hover:opacity-90"
+            >
+              {status === "loading" ? copy.contact.form.sending : copy.contact.form.submit}
+            </button>
 
-            {status === "saved" && <p className="text-center text-sm text-destructive">{copy.contact.form.saved}</p>}
-            {status === "error" && <p className="text-center text-sm text-destructive">{copy.contact.form.error}</p>}
+            {status === "saved" && (
+              <p className="text-center text-sm text-destructive">{copy.contact.form.saved}</p>
+            )}
+            {status === "error" && (
+              <p className="text-center text-sm text-destructive">{copy.contact.form.error}</p>
+            )}
           </form>
         </div>
       </section>
@@ -928,13 +1208,21 @@ function Index() {
           <div>
             <h4 className="text-xl font-medium">{copy.footer.contact}</h4>
             <ul className="mt-4 space-y-3 text-sm">
-              <li className="flex items-center gap-3"><Phone className="h-5 w-5" /> +261 14 348 63</li>
-              <li className="flex items-center gap-3"><Mail className="h-5 w-5" /> rasolofosontheophile43@gmail.com</li>
-              <li className="flex items-center gap-3"><MapPin className="h-5 w-5" /> {copy.footer.location}</li>
+              <li className="flex items-center gap-3">
+                <Phone className="h-5 w-5" /> +261 14 348 63
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="h-5 w-5" /> rasolofosontheophile43@gmail.com
+              </li>
+              <li className="flex items-center gap-3">
+                <MapPin className="h-5 w-5" /> {copy.footer.location}
+              </li>
             </ul>
           </div>
         </div>
-        <p className="page-rail mt-12 max-w-6xl border-t border-footer-foreground/10 pt-6 text-center text-sm opacity-50">{copy.footer.copyright}</p>
+        <p className="page-rail mt-12 max-w-6xl border-t border-footer-foreground/10 pt-6 text-center text-sm opacity-50">
+          {copy.footer.copyright}
+        </p>
       </footer>
     </div>
   );

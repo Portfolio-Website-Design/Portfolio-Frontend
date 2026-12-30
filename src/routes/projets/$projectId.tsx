@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Code2, ExternalLink, Github, Loader2 } from "lucide-react";
+import { ArrowLeft, Code2, ExternalLink, Github } from "lucide-react";
+import { LoadingScreen } from "@/components/loading-screen";
 import { assetUrl } from "@/lib/api";
 import { fetchProject, fetchProjectImages, type Project } from "@/lib/portfolio-api";
 import { portfolioCopy, type Locale, type PortfolioCopy } from "@/lib/portfolio-copy";
@@ -51,11 +52,7 @@ function ProjectPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-6 pb-24">
-        {project.isLoading && (
-          <div className="flex justify-center py-32">
-            <Loader2 className="h-8 w-8 animate-spin text-brand" aria-label="Chargement" />
-          </div>
-        )}
+        {project.isPending && <LoadingScreen message={copy.dataStatus.loading} />}
         {project.isError && <ProjectNotFound copy={copy} />}
         {project.data && <ProjectContent project={project.data} labels={copy.projectPage} />}
       </main>
