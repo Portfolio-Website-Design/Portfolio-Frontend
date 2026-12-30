@@ -116,6 +116,7 @@
   --background: oklch(0.09 0.01 260);
   --foreground: oklch(0.984 0.003 247.858);
   --surface: oklch(0.18 0.015 255);
+  --brand-soft: color-mix(in oklab, #CF632D 16%, oklch(0.208 0.042 265.755));
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);

@@ -1031,7 +1031,7 @@ function Index() {
                     ))}
                   </ul>
                   <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                    <Button asChild className="flex-1">
+                    <Button asChild className="flex-1 bg-brand text-white hover:bg-brand/90">
                       <Link to="/projets/$projectId" params={{ projectId: String(project.id) }}>
                         {copy.projects.viewProject}
                         <ArrowRight aria-hidden="true" />
