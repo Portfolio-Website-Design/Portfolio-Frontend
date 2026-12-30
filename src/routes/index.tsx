@@ -7,9 +7,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/loading-screen";
 import { API_URL, apiRequest, assetUrl } from "@/lib/api";
-import { fetchPortfolio, type PortfolioData } from "@/lib/portfolio-api";
+import { fetchPortfolio, splitStack, type PortfolioData } from "@/lib/portfolio-api";
 import { portfolioCopy, type Locale } from "@/lib/portfolio-copy";
 import {
+  ArrowRight,
   Briefcase,
   Code2,
   Database,
@@ -988,56 +989,64 @@ function Index() {
 
       <section id="projets" className="bg-surface py-24">
         <Title t={copy.projects.title} />
-        <div className="page-rail grid max-w-7xl gap-8 md:grid-cols-3">
+        <div className="page-rail grid max-w-7xl gap-8 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => {
             const imageSrc = assetUrl(project.imageUrl);
             return (
               <article
                 key={project.id}
-                className="card-soft dark:bg-card overflow-hidden transition hover:-translate-y-1"
+                className="card-soft dark:bg-card group flex flex-col overflow-hidden transition hover:-translate-y-1"
               >
                 <Link
                   to="/projets/$projectId"
                   params={{ projectId: String(project.id) }}
-                  className="block"
+                  className="block aspect-[16/10] overflow-hidden bg-muted"
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
                   {imageSrc ? (
                     <img
                       src={imageSrc}
-                      alt={project.title}
+                      alt=""
                       decoding="async"
-                      className="h-48 w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-48 items-center justify-center bg-muted text-brand">
-                      <Code2 className="h-10 w-10" aria-hidden="true" />
+                    <div className="flex h-full items-center justify-center text-brand">
+                      <Code2 className="h-10 w-10" />
                     </div>
                   )}
-                  <div className="p-6">
-                    <h3 className="text-xl font-medium">{project.title}</h3>
-                    <p className="mt-3 line-clamp-2 text-muted-foreground">{project.description}</p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {project.stack.map((item) => (
-                        <span key={item} className="chip font-medium">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="mt-5 inline-block font-medium text-brand">
-                      {copy.projects.viewProject}
-                    </span>
-                  </div>
                 </Link>
-                {project.liveUrl && (
-                  <div className="px-6 pb-6">
-                    <Button asChild size="sm" variant="outline">
-                      <a href={project.liveUrl} target="_blank" rel="noreferrer noopener">
-                        <ExternalLink aria-hidden="true" />
-                        {copy.projects.viewLiveProject}
-                      </a>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-xl font-medium">{project.title}</h3>
+                  <p className="mt-3 line-clamp-3 text-muted-foreground">{project.description}</p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {splitStack(project.stack).map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-full border border-brand/30 bg-brand-soft px-3 py-1 text-xs font-medium text-brand"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                    <Button asChild className="flex-1">
+                      <Link to="/projets/$projectId" params={{ projectId: String(project.id) }}>
+                        {copy.projects.viewProject}
+                        <ArrowRight aria-hidden="true" />
+                      </Link>
                     </Button>
+                    {project.liveUrl && (
+                      <Button asChild variant="outline" className="flex-1">
+                        <a href={project.liveUrl} target="_blank" rel="noreferrer noopener">
+                          <ExternalLink aria-hidden="true" />
+                          {copy.projects.viewLiveProject}
+                        </a>
+                      </Button>
+                    )}
                   </div>
-                )}
+                </div>
               </article>
             );
           })}

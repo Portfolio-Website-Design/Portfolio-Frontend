@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest, assetUrl } from "@/lib/api";
-import { fetchProjectImages, type Project } from "@/lib/portfolio-api";
+import { fetchProjectImages, splitStack, type Project } from "@/lib/portfolio-api";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -71,7 +71,7 @@ function toPayload(form: FormState): ProjectPayload {
     title: form.title.trim(),
     description: form.description.trim(),
     objectives: form.objectives.trim(),
-    stack: splitLines(form.stack),
+    stack: splitStack([form.stack]),
     features: splitLines(form.features),
     details: form.details
       .map(({ label, value }) => ({ label: label.trim(), value: value.trim() }))
@@ -310,7 +310,7 @@ export function ProjectManager() {
               <Textarea id="project-objectives" rows={3} maxLength={3000} value={form.objectives} onChange={(event) => updateField("objectives", event.target.value)} />
             </FormField>
 
-            <FormField id="project-stack" label="Technologies et stack" hint="Une technologie par ligne.">
+            <FormField id="project-stack" label="Technologies et stack" hint="Une technologie par ligne, ou séparées par des virgules.">
               <Textarea id="project-stack" rows={4} value={form.stack} onChange={(event) => updateField("stack", event.target.value)} />
             </FormField>
 

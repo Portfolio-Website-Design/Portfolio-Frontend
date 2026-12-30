@@ -44,6 +44,11 @@ export type Project = {
   sortOrder: number;
 };
 
+export function splitStack(stack: string[]) {
+  const items = stack.flatMap((entry) => entry.split(/[,;\n]/));
+  return [...new Set(items.map((item) => item.trim()).filter(Boolean))];
+}
+
 export type PortfolioData = {
   profile: { photoUrl: string | null };
   experiences: Experience[];

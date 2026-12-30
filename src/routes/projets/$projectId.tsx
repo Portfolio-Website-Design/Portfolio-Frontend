@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, Code2, ExternalLink, Github } from "lucide-react";
 import { LoadingScreen } from "@/components/loading-screen";
 import { assetUrl } from "@/lib/api";
-import { fetchProject, fetchProjectImages, type Project } from "@/lib/portfolio-api";
+import { fetchProject, fetchProjectImages, splitStack, type Project } from "@/lib/portfolio-api";
 import { portfolioCopy, type Locale, type PortfolioCopy } from "@/lib/portfolio-copy";
 
 export const Route = createFileRoute("/projets/$projectId")({
@@ -148,7 +148,7 @@ function ProjectContent({ project, labels }: { project: Project; labels: Portfol
       {project.stack.length > 0 && (
         <Section title={labels.stack}>
           <div className="flex flex-wrap gap-2">
-            {project.stack.map((item, index) => <span key={`${index}-${item}`} className="chip font-medium">{item}</span>)}
+            {splitStack(project.stack).map((item) => <span key={item} className="chip font-medium">{item}</span>)}
           </div>
         </Section>
       )}
