@@ -876,7 +876,7 @@ function Index() {
       </section>
       <section
         id="competences"
-        className={`skills-section relative isolate overflow-hidden bg-surface py-24 ${activeSection === "competences" ? "skills-section--active" : ""}`}
+        className="skills-section relative isolate overflow-hidden bg-surface py-24"
       >
         <div className="skills-section__backdrop" aria-hidden="true">
           <span className="skills-section__orb skills-section__orb--primary" />
@@ -900,14 +900,13 @@ function Index() {
               </Button>
             </div>
           )}
-          <div className="skills-section__grid page-rail grid max-w-7xl gap-8 md:grid-cols-3">
+          <div className="page-rail grid max-w-7xl gap-8 md:grid-cols-3">
             {skillCategories.map(({ title, items }, index) => {
               const Icon = skillIcons[index] ?? LayoutTemplate;
               return (
                 <div
                   key={title}
-                  className="skills-section__card card-soft p-7 transition hover:-translate-y-1"
-                  style={{ animationDelay: `${index * 100}ms` }}
+                  className="card-soft p-7 transition hover:-translate-y-1"
                 >
                   <div className="flex items-center gap-4">
                     <div className="icon-tile">

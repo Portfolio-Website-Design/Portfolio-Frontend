@@ -263,8 +263,6 @@
       oklch(0.63 0.16 76 / 78%)
     );
     opacity: 0.84;
-    will-change: transform, border-radius;
-    animation: skills-orb-float 22s ease-in-out infinite alternate;
   }
 
   .skills-section__orb--primary {
@@ -278,8 +276,6 @@
     left: -8rem;
     width: clamp(16rem, 30vw, 27rem);
     opacity: 0.62;
-    animation-duration: 30s;
-    animation-direction: alternate-reverse;
   }
 
   .dark .skills-section__orb {
@@ -290,19 +286,6 @@
     opacity: 0.68;
   }
 
-  .skills-section__grid {
-    perspective: 1200px;
-    perspective-origin: center top;
-  }
-
-  .skills-section__card {
-    backface-visibility: hidden;
-    transform-origin: center top;
-  }
-
-  .skills-section--active .skills-section__card {
-    animation: skills-card-enter 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
 
   .theme-toggle {
     transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 300ms ease, box-shadow 300ms ease;
@@ -586,34 +569,6 @@
   }
 }
 
-@keyframes skills-card-enter {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 3rem, -7rem) rotateX(16deg) rotateY(-5deg) scale(0.94);
-  }
-
-  58% {
-    opacity: 1;
-    transform: translate3d(0, -0.375rem, 0.5rem) rotateX(-2deg) rotateY(1deg) scale(1.015);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1);
-  }
-}
-
-@keyframes skills-orb-float {
-  from {
-    border-radius: 48% 52% 56% 44%;
-    transform: translate3d(-1rem, 0.75rem, 0) rotate(-7deg) scale(0.96);
-  }
-
-  to {
-    border-radius: 55% 45% 48% 52%;
-    transform: translate3d(1.5rem, -1.25rem, 0) rotate(7deg) scale(1.04);
-  }
-}
 
 @keyframes profile-orbit-clockwise {
   from {
@@ -736,9 +691,7 @@
   .experience-diagram__track,
   .experience-diagram__badge span,
   .experience-diagram__core,
-  .theme-toggle__icon,
-  .skills-section__orb,
-  .skills-section--active .skills-section__card {
+  .theme-toggle__icon {
     animation: none;
   }
 
